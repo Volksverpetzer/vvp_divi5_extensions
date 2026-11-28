@@ -96,3 +96,31 @@ export const resolveButtonLabel = (
     experiment: { name, variant },
   };
 };
+
+/** Return-URL parameter carrying the Stripe checkout session's id. */
+export const SESSION_RETURN_PARAM = "vvp_cd_session_id";
+
+/**
+ * The A/B test parameter of a Stripe return, or null when the page isn't
+ * one. Only counts together with the session id, so a leftover parameter
+ * (e.g. in a shared link) doesn't force a variant.
+ */
+export const carriedExperimentParam = (search: string): string | null => {
+  const params = new URLSearchParams(search);
+  return params.get(SESSION_RETURN_PARAM)
+    ? params.get(EXPERIMENT_RETURN_PARAM)
+    : null;
+};
+
+/**
+ * The page's address for Stripe's return URL: without the hash and without
+ * return parameters left over from an earlier return or a shared link, so
+ * the return parameters added for this checkout are the only ones.
+ */
+export const returnUrlBase = (href: string): string => {
+  const url = new URL(href);
+  url.hash = "";
+  url.searchParams.delete(SESSION_RETURN_PARAM);
+  url.searchParams.delete(EXPERIMENT_RETURN_PARAM);
+  return url.toString();
+};

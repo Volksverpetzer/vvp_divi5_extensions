@@ -2,7 +2,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { CampaignDonateApp } from "./App";
 import {
-  EXPERIMENT_RETURN_PARAM,
+  carriedExperimentParam,
   resolveButtonLabel,
   resolveMountSettings,
 } from "./mount-config";
@@ -65,9 +65,7 @@ const initAll = () => {
         assignVariant(
           name,
           variantFromParam(
-            new URLSearchParams(window.location.search).get(
-              EXPERIMENT_RETURN_PARAM,
-            ),
+            carriedExperimentParam(window.location.search),
             name,
           ),
         ),

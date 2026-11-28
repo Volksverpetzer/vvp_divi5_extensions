@@ -56,6 +56,8 @@ describe("CampaignDonateApp A/B test", () => {
       .mockResolvedValue(
         new Response(JSON.stringify({ error: "test" }), { status: 400 }),
       );
+    // A leftover test parameter, e.g. from a shared link.
+    window.history.replaceState(null, "", "/?vvp_cd_ab=old-test%3AA");
     try {
       render(
         <CampaignDonateApp
@@ -74,8 +76,10 @@ describe("CampaignDonateApp A/B test", () => {
       expect(returnUrl).toContain(
         "vvp_cd_ab=button-xmas2026%3AB&vvp_cd_session_id={CHECKOUT_SESSION_ID}",
       );
+      expect(returnUrl).not.toContain("old-test");
     } finally {
       fetchMock.mockRestore();
+      window.history.replaceState(null, "", "/");
     }
   });
 

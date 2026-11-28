@@ -1,5 +1,7 @@
 import {
+  carriedExperimentParam,
   DEFAULT_STRIPE_BUTTON_LABEL,
+  returnUrlBase,
   normalizeApiBaseUrl,
   resolveButtonLabel,
   resolveMountSettings,
@@ -163,5 +165,33 @@ describe("resolveButtonLabel", () => {
       buttonLabel: "Jetzt spenden",
       experiment: { name: "btn-xmas", variant: "A" },
     });
+  });
+});
+
+describe("carriedExperimentParam", () => {
+  it("reads the test of a Stripe return", () => {
+    expect(
+      carriedExperimentParam("?vvp_cd_ab=btn%3AB&vvp_cd_session_id=cs_1"),
+    ).toBe("btn:B");
+  });
+
+  it("ignores a leftover test parameter without a session", () => {
+    expect(carriedExperimentParam("?vvp_cd_ab=btn%3AB")).toBeNull();
+  });
+});
+
+describe("returnUrlBase", () => {
+  it("drops the hash and leftover return parameters", () => {
+    expect(
+      returnUrlBase(
+        "https://volksverpetzer.de/weihnachten/?utm=x&vvp_cd_ab=old%3AA&vvp_cd_session_id=cs_0#spenden",
+      ),
+    ).toBe("https://volksverpetzer.de/weihnachten/?utm=x");
+  });
+
+  it("keeps a plain address", () => {
+    expect(returnUrlBase("https://volksverpetzer.de/weihnachten/")).toBe(
+      "https://volksverpetzer.de/weihnachten/",
+    );
   });
 });

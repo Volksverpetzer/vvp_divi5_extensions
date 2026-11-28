@@ -27,6 +27,7 @@ import { type CampaignDonateAppProps } from "./types";
 import {
   DEFAULT_STRIPE_BUTTON_LABEL,
   EXPERIMENT_RETURN_PARAM,
+  returnUrlBase,
 } from "./mount-config";
 import {
   experimentFromParam,
@@ -579,7 +580,7 @@ export const CampaignDonateApp = ({
       // Plain string concat, not URLSearchParams: the {CHECKOUT_SESSION_ID}
       // placeholder must reach Stripe unencoded so it can substitute it in
       // before redirecting the browser back here.
-      const currentUrl = window.location.href.split("#")[0];
+      const currentUrl = returnUrlBase(window.location.href);
       const separator = currentUrl.includes("?") ? "&" : "?";
       // During an A/B test, the variant goes along, so the events after the
       // return count for the variant this checkout started under.
