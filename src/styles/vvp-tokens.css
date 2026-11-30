@@ -73,6 +73,8 @@
   --vvp-surface: var(--vvp-color-surface);
   --vvp-surface-input: var(--vvp-color-surface-input);
   --vvp-surface-accent: var(--vvp-color-surface-accent);
+  --vvp-border-accent: var(--vvp-color-border-accent);
+  --vvp-border-control: var(--vvp-color-border-control);
   --vvp-surface-disabled: var(--vvp-color-surface-disabled);
   --vvp-text: var(--vvp-color-text);
   --vvp-text-muted: var(--vvp-color-text-muted);
@@ -81,6 +83,7 @@
   --vvp-primary: var(--vvp-color-primary);
   --vvp-primary-muted: var(--vvp-color-primary-muted);
   --vvp-accent: var(--vvp-color-accent);
+  --vvp-accent-text: var(--vvp-color-accent-text);
   --vvp-link-text: var(--vvp-color-link-text);
   --vvp-error: var(--vvp-color-error);
   --vvp-warning: var(--vvp-color-warning);

@@ -64,7 +64,7 @@ export const unwrapImageLinks = (wrap: Element) => {
 };
 
 const PruefpunktBadge: React.FC = () => (
-  <Badge variant="pruefpunkt" size="md">
+  <Badge color="pruefpunkt" size="md">
     Prüfpunkt
   </Badge>
 );
@@ -133,7 +133,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   const isPruefpunkt = source === "pruefpunkt";
   // A badge on regular cards; plain text (like the Instagram card's media
   // category) in the right-hand meta on Prüfpunkt cards. Linked either way.
-  const categoryProps: React.HTMLAttributes<HTMLSpanElement> = category_link
+  const categoryProps: Omit<
+    React.HTMLAttributes<HTMLSpanElement>,
+    "color"
+  > = category_link
     ? {
         className: "vvp-co__category vvp-co__category--btn",
         role: "button",
@@ -151,7 +154,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     (isPruefpunkt ? (
       <span {...categoryProps}>{category}</span>
     ) : (
-      <Badge variant="primary" size="md" {...categoryProps}>
+      <Badge color="primary" size="md" {...categoryProps}>
         {category}
       </Badge>
     ));

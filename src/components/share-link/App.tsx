@@ -103,7 +103,7 @@ export const ShareLinkApp = ({
           {canShare && (
             <Button
               type="button"
-              variant="secondary"
+              variant="tonal"
               className="vvp-share-link__btn vvp-share-link__btn--share"
               onClick={handleShare}
             >
@@ -112,7 +112,7 @@ export const ShareLinkApp = ({
           )}
           <Button
             type="button"
-            variant="secondary"
+            variant="tonal"
             className={`vvp-share-link__btn vvp-share-link__btn--copy${
               copied ? " is-copied" : ""
             }`}

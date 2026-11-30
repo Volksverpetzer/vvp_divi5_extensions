@@ -116,7 +116,7 @@ export const PodcastBanner: React.FC<PodcastBannerProps> = ({
 
         <div className="vvp-co__podcast-content">
           <div className="vvp-co__podcast-label">
-            <Badge variant="pruefpunkt" size="md" icon={<PodcastIcon />}>
+            <Badge color="pruefpunkt" size="md" icon={<PodcastIcon />}>
               Podcast
             </Badge>
           </div>
