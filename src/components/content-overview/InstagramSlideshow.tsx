@@ -813,7 +813,7 @@ export const InstagramSlideshow: React.FC<InstagramSlideshowProps> = ({
         >
           <div className="vvp-co__feed-footer">
             <Badge
-              variant="accent"
+              color="accent"
               size="md"
               icon={<InstaIcon />}
               style={{ pointerEvents: "none" }}
@@ -921,7 +921,7 @@ export const InstagramSlideshow: React.FC<InstagramSlideshowProps> = ({
                   marginBottom: 15,
                 }}
               >
-                <Badge variant="accent" size="md" icon={<InstaIcon />}>
+                <Badge color="accent" size="md" icon={<InstaIcon />}>
                   {badgeLabel}
                 </Badge>
 

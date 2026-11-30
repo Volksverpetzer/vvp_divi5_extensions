@@ -76,9 +76,9 @@
   line-height: 1.5;
 }
 
-/* Both buttons are secondary; the preferred one is emphasised via CSS:
+/* Both buttons are tonal; the preferred one is emphasised via CSS:
    copy on pointer devices, share on touch (where it also comes first).
-   ui-web's `.vvp-ui-btn--secondary:hover:not(:disabled)` is (0,3,0), so the
+   ui-web's `.vvp-ui-btn--tonal:hover:not(:disabled)` is (0,3,0), so the
    emphasised button repeats :hover:not(:disabled) at (0,4,0). */
 .vvp-share-link .vvp-share-link__btn {
   border: 1px solid var(--vvp-primary);

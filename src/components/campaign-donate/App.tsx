@@ -630,6 +630,7 @@ export const CampaignDonateApp = ({
             is selected while the custom amount is active. */}
         <PillGroup
           className="vvp-cd__presets"
+          color="accent"
           aria-label="Schnellauswahl Betrag"
           options={presets.map((value) => ({
             value: String(value),
@@ -680,7 +681,7 @@ export const CampaignDonateApp = ({
         <div className="vvp-cd__methods">
           {hasStripe && (
             <Button
-              variant="accent"
+              color="accent"
               size="lg"
               ref={submitRef}
               className="vvp-cd__submit"
@@ -752,7 +753,7 @@ export const CampaignDonateApp = ({
             ))}
         </div>
 
-        {error && <Alert variant="error">{error}</Alert>}
+        {error && <Alert color="error">{error}</Alert>}
       </div>
     </div>
   );

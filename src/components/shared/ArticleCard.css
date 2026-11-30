@@ -254,8 +254,8 @@
 
 /* Copy-link button — a footer flex item, pushed to the row's end and
    vertically centered with the badge/date alongside it. Colors/radius
-   are the same tokens @volksverpetzer/ui-web's ghost Button hovers with
-   (see .vvp-ui-btn--ghost in Button.css). */
+   are the same tokens @volksverpetzer/ui-web's outline Button hovers with
+   (see .vvp-ui-btn--outline in Button.css). */
 .vvp-co__copy-link-btn {
   display: inline-flex;
   align-items: center;
