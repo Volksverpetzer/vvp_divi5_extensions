@@ -31,16 +31,25 @@
   border-color: var(--vvp-surface-accent);
 }
 /* Pink instead of PillGroup's primary blue, as on the rest of the form:
-   pink border and text on hover and for the selected amount. */
+   pink border and text on hover, and the selected amount filled solid pink
+   with white text (4.5:1), like the crowdfunding site and the app's
+   contact-form pills. */
 .vvp-campaign-donate
   .vvp-cd__presets
-  .vvp-ui-pill-group__option:hover:not(:disabled),
-.vvp-campaign-donate
-  .vvp-cd__presets
-  .vvp-ui-pill-group__option[aria-checked="true"] {
+  .vvp-ui-pill-group__option:hover:not(:disabled) {
   background: var(--vvp-background, #fff);
   border-color: var(--vvp-pink-main);
   color: var(--vvp-pink-main);
+}
+.vvp-campaign-donate
+  .vvp-cd__presets
+  .vvp-ui-pill-group__option[aria-checked="true"],
+.vvp-campaign-donate
+  .vvp-cd__presets
+  .vvp-ui-pill-group__option[aria-checked="true"]:hover:not(:disabled) {
+  background: var(--vvp-pink-main);
+  border-color: var(--vvp-pink-main);
+  color: var(--vvp-on-primary, #fff);
 }
 .vvp-campaign-donate .vvp-cd__presets .vvp-ui-pill-group__option:focus-visible {
   outline-color: var(--vvp-pink-main);
