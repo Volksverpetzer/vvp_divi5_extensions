@@ -310,6 +310,24 @@ describe("InstagramSlideshow outbound links", () => {
     expect(overlay()).toBeUndefined();
   });
 
+  it("keeps the broken-image link on a video slide when the pointer moves onto it", () => {
+    const video = "https://example.org/a.mp4";
+    render({ slides: [{ ...slides[0], video }, ...slides.slice(1)] });
+    act(() =>
+      FakeImage.requests.find((r) => r.src === slides[0].thumb)!.onerror!(),
+    );
+    const link = linkTo(container, props.permalink);
+    // React derives onMouseEnter from a mouseover coming from outside.
+    act(() => {
+      link.dispatchEvent(
+        new MouseEvent("mouseover", { bubbles: true, relatedTarget: null }),
+      );
+    });
+    expect(container.querySelector("video")).toBeNull();
+    act(() => linkTo(container, props.permalink).click());
+    expect(reached).toEqual([props.permalink]);
+  });
+
   it("closes on a click on the backdrop, not on one inside the content", () => {
     render();
     openFullscreen();

@@ -402,6 +402,10 @@ const InternalSlider = ({
                           onVideoPlay?.();
                         }}
                         onMouseEnter={() => {
+                          // With a failed thumbnail the slide shows the
+                          // broken-image link; starting the video on hover
+                          // would replace it before it can be clicked.
+                          if (isFailed(index)) return;
                           setPlayingVideos({ [index]: true });
                           onVideoPlay?.();
                         }}
