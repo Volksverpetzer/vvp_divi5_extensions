@@ -1,0 +1,180 @@
+/* Share link — frontend styles */
+@import "../../styles/vvp-tokens.css";
+
+.vvp-share-link {
+  display: flex;
+  align-items: center;
+  gap: var(--vvp-spacing-xl, 20px);
+  padding: var(--vvp-spacing-lg, 16px) var(--vvp-spacing-xl, 20px);
+  border-radius: var(--vvp-radius-md, 12px);
+  background: var(--vvp-surface, #f4f6fb);
+  color: var(--vvp-text, inherit);
+  font-family: var(--vvp-font-family, inherit);
+}
+
+.vvp-share-link__qr {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--vvp-spacing-xs, 4px);
+}
+
+.vvp-share-link__qr-code {
+  width: 120px;
+  height: 120px;
+  background: #fff;
+  border-radius: var(--vvp-radius-sm, 8px);
+  overflow: hidden;
+}
+
+.vvp-share-link__qr-code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vvp-share-link__qr-label {
+  font-size: var(--vvp-font-size-xs, 12px);
+  color: var(--vvp-text-muted, inherit);
+}
+
+.vvp-share-link__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vvp-spacing-sm, 8px);
+}
+
+.vvp-share-link__title,
+.vvp-share-link__text,
+.vvp-share-link__status {
+  margin: 0;
+}
+
+.vvp-share-link__url {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vvp-link-text, inherit);
+}
+
+.vvp-share-link__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vvp-spacing-sm, 8px);
+}
+
+/* The line height is set here, not left to the theme (Divi uses ~2.7 on
+   volksverpetzer.de): text in the line must not grow it past its reserved
+   min-height, or the box grows and the vertically centred QR code jumps. */
+.vvp-share-link__status {
+  min-height: 1.5em;
+  font-size: var(--vvp-font-size-sm, 14px);
+  line-height: 1.5;
+}
+
+/* Both buttons are tonal; the preferred one is emphasised via CSS:
+   copy on pointer devices, share on touch (where it also comes first).
+   ui-web's `.vvp-ui-btn--tonal:hover:not(:disabled)` is (0,3,0), so the
+   emphasised button repeats :hover:not(:disabled) at (0,4,0). */
+.vvp-share-link .vvp-share-link__btn {
+  border: 1px solid var(--vvp-primary);
+}
+
+@media not all and (pointer: coarse) {
+  .vvp-share-link .vvp-share-link__btn--copy,
+  .vvp-share-link .vvp-share-link__btn--copy:hover:not(:disabled),
+  .vvp-share-link .vvp-share-link__btn--copy:focus-visible {
+    background: var(--vvp-primary);
+    color: var(--vvp-on-primary);
+  }
+
+  .vvp-share-link .vvp-share-link__btn--copy:hover:not(:disabled) {
+    background: var(--vvp-primary-muted);
+  }
+}
+
+@media (pointer: coarse) {
+  .vvp-share-link__qr {
+    display: none;
+  }
+
+  .vvp-share-link .vvp-share-link__btn--share {
+    order: -1;
+  }
+
+  .vvp-share-link .vvp-share-link__btn--share,
+  .vvp-share-link .vvp-share-link__btn--share:hover:not(:disabled),
+  .vvp-share-link .vvp-share-link__btn--share:focus-visible {
+    background: var(--vvp-primary);
+    color: var(--vvp-on-primary);
+  }
+
+  .vvp-share-link .vvp-share-link__btn--share:hover:not(:disabled) {
+    background: var(--vvp-primary-muted);
+  }
+}
+
+@media (max-width: 480px) {
+  .vvp-share-link {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Copied state: the button background and border fade away and the second
+   word crossfades "kopieren" -> "kopiert!" while "Link" stays in place;
+   after the reset the button fades back the same way. Placed last and at
+   (0,5,0) on hover so it beats the emphasis rules above. */
+.vvp-share-link .vvp-share-link__btn--copy {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.vvp-share-link .vvp-share-link__btn--copy.is-copied,
+.vvp-share-link .vvp-share-link__btn--copy.is-copied:hover:not(:disabled),
+.vvp-share-link .vvp-share-link__btn--copy.is-copied:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  color: var(--vvp-text, inherit);
+  cursor: default;
+}
+
+.vvp-share-link__copy-swap {
+  display: inline-grid;
+}
+
+.vvp-share-link__copy-idle,
+.vvp-share-link__copy-done {
+  grid-area: 1 / 1;
+  justify-self: start;
+  transition: opacity 0.3s ease;
+}
+
+.vvp-share-link__copy-done,
+.vvp-share-link__btn--copy.is-copied .vvp-share-link__copy-idle {
+  opacity: 0;
+}
+
+.vvp-share-link__btn--copy.is-copied .vvp-share-link__copy-done {
+  opacity: 1;
+}
+
+/* Success is shown on the button; the line keeps its space (no layout
+   jump) and stays readable for screen readers. */
+.vvp-share-link__status--sr {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vvp-share-link .vvp-share-link__btn--copy,
+  .vvp-share-link__copy-idle,
+  .vvp-share-link__copy-done {
+    transition: none;
+  }
+}

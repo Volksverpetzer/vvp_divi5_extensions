@@ -8,4 +8,8 @@ export const placeholderContent = {
   presets: { innerContent: { desktop: { value: "10,50,100" } } },
   steadyPlans: { innerContent: { desktop: { value: "" } } },
   certificateUrl: { innerContent: { desktop: { value: "" } } },
+  thankYouUrl: { innerContent: { desktop: { value: "" } } },
+  buttonLabel: { innerContent: { desktop: { value: "" } } },
+  abTestName: { innerContent: { desktop: { value: "" } } },
+  buttonLabelB: { innerContent: { desktop: { value: "" } } },
 };

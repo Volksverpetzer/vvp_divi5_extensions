@@ -80,7 +80,7 @@ export const YouTubeBanner: React.FC<YouTubeBannerProps> = ({
 
         <div className="vvp-co__yt-banner-content">
           <div className="vvp-co__yt-banner-label">
-            <Badge variant="error" size="md" icon={<YoutubeIcon />}>
+            <Badge color="error" size="md" icon={<YoutubeIcon />}>
               YouTube
             </Badge>
           </div>

@@ -227,3 +227,116 @@ describe("InstagramSlideshow tracking", () => {
     });
   });
 });
+
+// Plausible counts outbound link clicks with one click listener on the
+// document, so a link click only shows up under its "Outbound Link: Click"
+// goal if nothing on the way stops it from bubbling up there.
+describe("InstagramSlideshow outbound links", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  let reached: string[];
+  const OriginalImage = globalThis.Image;
+
+  const onDocumentClick = (e: MouseEvent) => {
+    const link = (e.target as Element).closest("a");
+    if (link) {
+      reached.push(link.getAttribute("href") ?? "");
+      e.preventDefault(); // jsdom can't navigate
+    }
+  };
+
+  const render = (overrides: Partial<typeof props> = {}) =>
+    act(() => root.render(<InstagramSlideshow {...props} {...overrides} />));
+
+  const overlay = () =>
+    Array.from(document.querySelectorAll<HTMLElement>("div")).find(
+      (d) => d.style.position === "fixed",
+    );
+
+  const openFullscreen = () =>
+    act(() =>
+      container
+        .querySelector<HTMLElement>('button[aria-label="Vollbild öffnen"]')!
+        .click(),
+    );
+
+  const linkTo = (scope: ParentNode, href: string) =>
+    Array.from(scope.querySelectorAll<HTMLAnchorElement>("a")).find(
+      (a) => a.getAttribute("href") === href,
+    )!;
+
+  beforeEach(() => {
+    reached = [];
+    FakeImage.requests = [];
+    globalThis.Image = FakeImage as unknown as typeof Image;
+    document.addEventListener("click", onDocumentClick);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    document.removeEventListener("click", onDocumentClick);
+    globalThis.Image = OriginalImage;
+  });
+
+  it("lets a click on 'Auf Instagram ansehen' reach the document", () => {
+    render();
+    openFullscreen();
+    act(() => linkTo(overlay()!, props.permalink).click());
+    expect(reached).toEqual([props.permalink]);
+    // …without closing the fullscreen view.
+    expect(overlay()).toBeDefined();
+  });
+
+  it("lets a click on a link in the caption reach the document", () => {
+    const url = "https://example.org/faktencheck";
+    render({ caption: `Mehr dazu: ${url}` });
+    openFullscreen();
+    act(() => linkTo(overlay()!, url).click());
+    expect(reached).toEqual([url]);
+    expect(overlay()).toBeDefined();
+  });
+
+  it("lets a click on the broken-image link reach the document without opening fullscreen", () => {
+    render();
+    act(() =>
+      FakeImage.requests.find((r) => r.src === slides[0].thumb)!.onerror!(),
+    );
+    act(() => linkTo(container, props.permalink).click());
+    expect(reached).toEqual([props.permalink]);
+    expect(overlay()).toBeUndefined();
+  });
+
+  it("keeps the broken-image link on a video slide when the pointer moves onto it", () => {
+    const video = "https://example.org/a.mp4";
+    render({ slides: [{ ...slides[0], video }, ...slides.slice(1)] });
+    act(() =>
+      FakeImage.requests.find((r) => r.src === slides[0].thumb)!.onerror!(),
+    );
+    const link = linkTo(container, props.permalink);
+    // React derives onMouseEnter from a mouseover coming from outside.
+    act(() => {
+      link.dispatchEvent(
+        new MouseEvent("mouseover", { bubbles: true, relatedTarget: null }),
+      );
+    });
+    expect(container.querySelector("video")).toBeNull();
+    act(() => linkTo(container, props.permalink).click());
+    expect(reached).toEqual([props.permalink]);
+  });
+
+  it("closes on a click on the backdrop, not on one inside the content", () => {
+    render();
+    openFullscreen();
+    const content = overlay()!.querySelector<HTMLElement>(
+      ".vvp-co__insta-fullscreen-caption",
+    )!;
+    act(() => content.click());
+    expect(overlay()).toBeDefined();
+    act(() => overlay()!.click());
+    expect(overlay()).toBeUndefined();
+  });
+});

@@ -18,3 +18,28 @@
   box-sizing: border-box;
   text-align: center;
 }
+
+.vvp-campaign-progress .vvp-cp__headline {
+  margin: 0 0 var(--vvp-spacing-md, 10px);
+  padding: 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+/* <small>…</small> in the headline: like the bar's "von 20.000 €". */
+.vvp-campaign-progress .vvp-cp__headline-small {
+  font-size: var(--vvp-font-size-sm, 14px);
+  font-weight: 400;
+  color: var(--vvp-text-muted, #666);
+}
+
+/* Light pink track (design, 2026-11-26) instead of ui-web's grey/blue. */
+.vvp-campaign-progress .vvp-ui-progress__track {
+  background: var(--vvp-surface-accent);
+  border-color: var(--vvp-surface-accent);
+}
+
+/* With a headline the amounts are in the headline; hide the bar's own line. */
+.vvp-campaign-progress .vvp-cp__bar--no-amounts .vvp-ui-progress__amounts {
+  display: none;
+}

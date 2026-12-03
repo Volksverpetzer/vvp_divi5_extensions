@@ -2,12 +2,14 @@ import React, { type ReactElement, useEffect, useState } from "react";
 import { ProgressBar } from "@volksverpetzer/ui-web";
 import { type CampaignProgressAppProps, type CampaignSummary } from "./types";
 import { POLL_INTERVAL_MS, DONATION_COMPLETE_EVENT } from "./constants";
+import { formatHeadline, splitHeadline } from "./headline";
 
 export const CampaignProgressApp = ({
   total: initialTotal,
   goal: initialGoal,
   goalOverride,
   apiUrl,
+  headline = "",
 }: CampaignProgressAppProps): ReactElement => {
   const [total, setTotal] = useState(initialTotal);
   const [goal, setGoal] = useState(initialGoal);
@@ -69,5 +71,33 @@ export const CampaignProgressApp = ({
     };
   }, [apiUrl, goalOverride]);
 
-  return <ProgressBar total={total} goal={goal} />;
+  const headlineText = headline.trim()
+    ? formatHeadline(headline.trim(), { goal, totalRaised: total })
+    : "";
+
+  return (
+    <>
+      {headlineText && (
+        <h3 className="vvp-cp__headline">
+          {splitHeadline(headlineText).map((part, index) =>
+            part.small ? (
+              <small key={index} className="vvp-cp__headline-small">
+                {part.text}
+              </small>
+            ) : (
+              <React.Fragment key={index}>{part.text}</React.Fragment>
+            ),
+          )}
+        </h3>
+      )}
+      {/* With a headline, its placeholders show the amounts, so the bar's own
+          "7.340 € von 20.000 €" line is hidden (style.css). The track keeps
+          them for screen readers (aria-valuetext). */}
+      <ProgressBar
+        total={total}
+        goal={goal}
+        className={headlineText ? "vvp-cp__bar--no-amounts" : undefined}
+      />
+    </>
+  );
 };

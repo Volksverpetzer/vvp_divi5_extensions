@@ -40,6 +40,12 @@ export const CampaignDonateEdit = (
     (attrs as any).presets?.innerContent?.desktop?.value?.trim() ?? "10,50,100";
   const certificateUrl =
     (attrs as any).certificateUrl?.innerContent?.desktop?.value?.trim() ?? "";
+  const thankYouUrl =
+    (attrs as any).thankYouUrl?.innerContent?.desktop?.value?.trim() ?? "";
+  // The preview always shows variant A, the regular label.
+  const buttonLabel =
+    (attrs as any).buttonLabel?.innerContent?.desktop?.value?.trim() ||
+    undefined;
   const steadyPlans = parseSteadyPlans(
     (attrs as any).steadyPlans?.innerContent?.desktop?.value ?? "",
   );
@@ -73,6 +79,8 @@ export const CampaignDonateEdit = (
           presets={parsePresets(presetsInput)}
           steadyPlans={steadyPlans}
           certificateUrl={certificateUrl}
+          thankYouUrl={thankYouUrl}
+          buttonLabel={buttonLabel}
           preview
         />
       </div>

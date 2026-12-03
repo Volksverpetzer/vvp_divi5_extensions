@@ -210,7 +210,7 @@
             "render": true,
             "attrName": "steadyPlans.innerContent",
             "label": "Steady-Pläne (nur bei „Monatlich“)",
-            "description": "Ein Plan pro Zeile im Format Betrag=Plan-ID, z. B. 5=a5fcfc59-8848-4359-9b03-585cfedb54b5 (auch mit Komma, z. B. 3,50=…). Die Plan-ID ist der letzte Teil des Teilen-Links (steady.page/plans/…). Leer lassen, um Steady auszublenden.",
+            "description": "Ein Plan pro Zeile im Format Betrag=Plan-ID, z. B. 8=7e829883-979d-4200-ba6e-8c0ffbffd151 (auch mit Komma, z. B. 3,50=…). Die Plan-ID ist der letzte Teil des Teilen-Links (steady.page/plans/…). Der Steady-Button führt zum Plan des gewählten Betrags; die Betrags-Vorschläge sollten deshalb den Plan-Beträgen entsprechen. Bei einem eigenen Betrag oder einem Betrag ohne Plan ist er deaktiviert. Leer lassen, um Steady auszublenden.",
             "features": {
               "sticky": false,
               "dynamicContent": false
@@ -235,6 +235,102 @@
             "attrName": "certificateUrl.innerContent",
             "label": "Urkunde-Link (optional)",
             "description": "Wird nach abgeschlossener Spende als Download-Link angezeigt. Leer lassen, um ihn auszublenden.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "thankYouUrl": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 45,
+            "render": true,
+            "attrName": "thankYouUrl.innerContent",
+            "label": "Danke-Seite (optional)",
+            "description": "Nach abgeschlossener Spende wird hierhin weitergeleitet, z. B. https://volksverpetzer.de/weihnachten-danke/. Leer lassen, um den Dank im Formular anzuzeigen.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "buttonLabel": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 50,
+            "render": true,
+            "attrName": "buttonLabel.innerContent",
+            "label": "Button-Text (optional)",
+            "description": "Text des Karte/SEPA-Buttons. Leer lassen für „Mit Karte/SEPA spenden“. Beim A/B-Test ist das Variante A.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "abTestName": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 55,
+            "render": true,
+            "attrName": "abTestName.innerContent",
+            "label": "A/B-Test: Name (optional)",
+            "description": "Kennung des Tests, z. B. button-xmas2026. Zusammen mit „Variante B“ sieht jeder Seitenaufruf zufällig (50/50) Variante A oder B; alle Plausible-Events des Formulars bekommen dann die Props experiment und variant. Für jeden neuen Test einen neuen Namen wählen. Leer lassen für keinen Test.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "buttonLabelB": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 56,
+            "render": true,
+            "attrName": "buttonLabelB.innerContent",
+            "label": "A/B-Test: Button-Text Variante B",
+            "description": "Alternativer Text des Karte/SEPA-Buttons für Variante B. Der Test läuft nur, wenn auch ein Name gesetzt ist. Die PayPal-Buttons können nicht getestet werden.",
             "features": {
               "sticky": false,
               "dynamicContent": false
