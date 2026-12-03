@@ -135,7 +135,6 @@ const BrokenImageFallback = ({ permalink }: { permalink: string }) => (
       textAlign: "center",
       padding: "0 1rem",
     }}
-    onClick={(e) => e.stopPropagation()}
   >
     <InstaIcon />
     <span>Bild nicht verfügbar — auf Instagram ansehen ↗</span>
@@ -395,7 +394,10 @@ const InternalSlider = ({
                           alignItems: "center",
                           justifyContent: "center",
                         }}
-                        onClick={() => {
+                        onClick={(e) => {
+                          // The broken-image link inside opens Instagram;
+                          // that click isn't a request to play the video.
+                          if ((e.target as Element).closest("a")) return;
                           setPlayingVideos({ [index]: true });
                           onVideoPlay?.();
                         }}
@@ -840,7 +842,12 @@ export const InstagramSlideshow: React.FC<InstagramSlideshowProps> = ({
 
       {isFullscreen && (
         <div
-          onClick={() => setFullscreen(false)}
+          // Close only on a click on the backdrop itself. Clicks inside the
+          // content must keep bubbling to the document, where Plausible's
+          // outbound-link tracking listens — so no stopPropagation below.
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFullscreen(false);
+          }}
           style={{
             position: "fixed",
             top: 0,
@@ -877,7 +884,6 @@ export const InstagramSlideshow: React.FC<InstagramSlideshowProps> = ({
           </button>
 
           <div
-            onClick={(e) => e.stopPropagation()}
             style={{
               margin: "0 auto",
               width: "100%",
