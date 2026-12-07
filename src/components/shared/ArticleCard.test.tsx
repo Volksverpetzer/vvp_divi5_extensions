@@ -2,7 +2,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ArticleCard, unwrapImageLinks } from "./ArticleCard";
+import { ArticleCard, isSplitCard, unwrapImageLinks } from "./ArticleCard";
 
 const render = (props: Partial<React.ComponentProps<typeof ArticleCard>>) =>
   renderToStaticMarkup(
@@ -231,6 +231,12 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     mount.remove();
   });
 
+  it("doesn't treat an intact card as split", () => {
+    const mount = document.createElement("div");
+    mount.innerHTML = renderToStaticMarkup(<ArticleCard {...props} />);
+    expect(isSplitCard(mount)).toBe(false);
+  });
+
   it("restores a card the parser split at a linked credit", async () => {
     // How the HTML parser reads a card whose credit links to its source
     // (parse5, per the spec): the card link ends before the image wrapper,
@@ -247,18 +253,21 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     );
     document.body.appendChild(mount);
     expect(mount.querySelectorAll(":scope > a")).toHaveLength(1);
+    expect(isSplitCard(mount)).toBe(true);
 
     const wrap = mount.querySelector(".vvp-co__feed-image-wrap")!;
     unwrapImageLinks(wrap);
     expect(wrap.querySelector("a")).toBeNull();
     expect(wrap.querySelector(".isc-source-text")?.textContent).toBe("© dpa");
 
+    // The split markup can't hydrate, so frontend.tsx renders it on the
+    // client instead, as here.
     const imageHtml = wrap.innerHTML;
+    mount.replaceChildren();
     await act(async () => {
-      // The split markup can't hydrate; React re-renders it on the client.
-      hydrateRoot(mount, <ArticleCard {...feedProps} imageHtml={imageHtml} />, {
-        onRecoverableError: () => {},
-      });
+      createRoot(mount).render(
+        <ArticleCard {...feedProps} imageHtml={imageHtml} />,
+      );
     });
 
     const card = mount.querySelector(":scope > a")!;

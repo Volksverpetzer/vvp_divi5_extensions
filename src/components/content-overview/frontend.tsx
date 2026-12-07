@@ -30,6 +30,7 @@ import { trackEvent } from "../../utils/plausible";
 import {
   ArticleCard,
   type ArticleCardProps,
+  isSplitCard,
   unwrapImageLinks,
 } from "../shared/ArticleCard";
 
@@ -49,9 +50,16 @@ const initArticleCards = () => {
         // Not `:scope > a > …`: a split card (see unwrapImageLinks) has the
         // wrapper outside the card link.
         const imageWrap = mount.querySelector(".vvp-co__feed-image-wrap");
+        const split = isSplitCard(mount);
         if (imageWrap) unwrapImageLinks(imageWrap);
         const imageHtml = imageWrap?.innerHTML;
-        hydrateRoot(mount, <ArticleCard {...props} imageHtml={imageHtml} />);
+        const card = <ArticleCard {...props} imageHtml={imageHtml} />;
+        if (split) {
+          mount.replaceChildren();
+          createRoot(mount).render(card);
+        } else {
+          hydrateRoot(mount, card);
+        }
       } catch (e) {
         console.error("Failed to parse article card props", e);
       }
