@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Dev dependencies: Storybook 11 (from 10.6), `@divi/*` types 1.0.14–1.0.16, `@wordpress/hooks` 5.3, `@wordpress/i18n` 7.3, Prettier 3.10.2, pnpm 12.26. Storybook 11 reads component docs on the server and no longer installs the docgen plugin, which removes `glob` 13 (Dependabot alert #49) and the `minimatch` override. No change to the shipped plugin.
+
 ### Fixed
 
 - Article cards on the front page no longer throw React hydration errors when Image Source Control links an image's credit. On the front page ISC adds its credits to the assembled page after `the_content`, so the existing unwrap on `the_content` missed them and the credit link ended up nested in the card link, which the browser splits. The credit links inside a card's image are now also removed from the whole page's output (an output buffer started on `wp`); the credit text stays. A card that still arrives split is rendered on the client instead of hydrated, so it no longer logs a hydration error.

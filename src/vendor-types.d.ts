@@ -67,4 +67,15 @@ declare module "zod" {
 }
 declare module "@tinymce/tinymce-react" {
   export type Editor = any;
+  export type IAllProps = any;
+}
+// @divi/types 1.0.14+: notes drag & drop, and an augmentation of
+// @wordpress/data's registry (only valid when the module exists).
+declare module "@dnd-kit/core" {
+  export type DragEndEvent = any;
+}
+declare module "@wordpress/data" {
+  // Empty on purpose: @divi/types adds its members by declaration merging.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  export interface DataRegistry {}
 }
