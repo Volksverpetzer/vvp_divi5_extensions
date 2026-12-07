@@ -14,3 +14,5 @@ minimumReleaseAgeExclude:
   - "@vitest/mocker@5.1.2"
   - "@vitest/spy@5.1.2"
   - vitest@5.1.2
+  - "@volksverpetzer/design-tokens@1.2.0"
+  - "@volksverpetzer/ui-web@1.1.0"

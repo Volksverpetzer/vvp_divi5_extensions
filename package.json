@@ -31,8 +31,8 @@
   },
   "dependencies": {
     "@stripe/stripe-js": "^10.5.0",
-    "@volksverpetzer/design-tokens": "1.1.0",
-    "@volksverpetzer/ui-web": "1.0.1",
+    "@volksverpetzer/design-tokens": "1.2.0",
+    "@volksverpetzer/ui-web": "1.1.0",
     "classnames": "^2.5.1",
     "uqr": "0.1.3"
   },

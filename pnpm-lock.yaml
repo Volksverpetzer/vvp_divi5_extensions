@@ -192,11 +192,11 @@ importers:
         specifier: ^10.5.0
         version: 10.5.0
       '@volksverpetzer/design-tokens':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.0
+        version: 1.2.0
       '@volksverpetzer/ui-web':
-        specifier: 1.0.1
-        version: 1.0.1(@types/react@19.3.3)(react@19.3.1)
+        specifier: 1.1.0
+        version: 1.1.0(@types/react@19.3.3)(react@19.3.1)
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
@@ -1566,11 +1566,11 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@volksverpetzer/design-tokens@1.1.0':
-    resolution: {integrity: sha512-MWad64VtuMBkXDoYeTfMLGEEsgFFpF1D6zvkyKjcnYL3GE1eLAVmv1n11b4TF+pDUGJXH0IQcA9L+oPrGtD4kQ==}
+  '@volksverpetzer/design-tokens@1.2.0':
+    resolution: {integrity: sha512-NNuD49FKsFhD6AFmnjkLUtb37269Ty4ZAlndf0K3nXvWzYm5O/xZ3Veil0pOibNN1yo88xw0yMUYBLPVL+dtXA==}
 
-  '@volksverpetzer/ui-web@1.0.1':
-    resolution: {integrity: sha512-MUH1HaY5la3/bK4+s3UgZYiWIpz52IUboJSjWk4sA7hrWS4jWDHEAxTRav2j3UcAOsbvVjT7ViV1hqGQl0SwPw==}
+  '@volksverpetzer/ui-web@1.1.0':
+    resolution: {integrity: sha512-GVdlDZsabjxKGkLJUymTnLnUzV/rYiXum2UJxGjRQBOspLSxd16AHQBtuYljz2jsmulaQCUy8+TlFKKWkNZ25A==}
     peerDependencies:
       react: '>=19'
 
@@ -2630,8 +2630,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.86.0:
-    resolution: {integrity: sha512-sz3CEWXJFforErVZRHQ6mRG0v7DNHt/mW9eFwb+aURJQN963zxloYr+Qeqr2yQJeKopxVPZHQmAb2esyXG05Fw==}
+  lucide-react@1.88.0:
+    resolution: {integrity: sha512-kXYtoW6WrOopqyMdqOogyUb1LgTQp2RkXtvq3OyQz2owX895fkxaVwQO/eS63ToBCqrUa/BXyd4XM47dzLVs5Q==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -4438,11 +4438,11 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@volksverpetzer/design-tokens@1.1.0': {}
+  '@volksverpetzer/design-tokens@1.2.0': {}
 
-  '@volksverpetzer/ui-web@1.0.1(@types/react@19.3.3)(react@19.3.1)':
+  '@volksverpetzer/ui-web@1.1.0(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
-      lucide-react: 1.86.0(@types/react@19.3.3)(react@19.3.1)
+      lucide-react: 1.88.0(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@types/react'
@@ -5767,7 +5767,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.86.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.88.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
