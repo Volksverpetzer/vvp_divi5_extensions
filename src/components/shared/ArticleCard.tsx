@@ -54,13 +54,26 @@ export interface ArticleCardProps {
  * past it. There the parser has already split the card: it closed the card
  * link at the credit, re-opened it inside the image wrapper and moved the
  * credit link out of `.isc-source-text`. Undo that, so the wrapper holds just
- * the image and its credit, without links.
+ * the image and its credit, without links. Such a card can't hydrate (see
+ * isSplitCard).
  */
 export const unwrapImageLinks = (wrap: Element) => {
   wrap.querySelectorAll("a").forEach((a) => a.replaceWith(...a.childNodes));
   const source = wrap.querySelector(":scope > .isc-source");
   const text = source?.querySelector(".isc-source-text");
   while (source && text && source.nextSibling) text.append(source.nextSibling);
+};
+
+/**
+ * Whether the parser split the server-rendered card in `mount` at a link
+ * nested in its image wrapper (see unwrapImageLinks): the wrapper then no
+ * longer sits in the card link. Its DOM can't match what React renders, so
+ * frontend.tsx renders such a card on the client instead of hydrating it,
+ * which would only fail with a hydration error and re-render anyway.
+ */
+export const isSplitCard = (mount: Element) => {
+  const wrap = mount.querySelector(".vvp-co__feed-image-wrap");
+  return !!wrap && !wrap.parentElement?.matches("a.vvp-co__feed-card");
 };
 
 const PruefpunktBadge: React.FC = () => (
