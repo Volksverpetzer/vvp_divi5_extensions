@@ -127,6 +127,40 @@ describe("CampaignDonateApp A/B test", () => {
       expect(window.location.search).toBe("");
     });
 
+    it("thanks the donor when the payment is still clearing (SEPA)", async () => {
+      const plausible = vi.fn();
+      window.plausible = plausible;
+      const fetchMock = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(
+          new Response(
+            JSON.stringify({ recorded: false, pending: true, amount: 3 }),
+          ),
+        );
+      window.history.replaceState(
+        null,
+        "",
+        "/weihnachten/?vvp_cd_session_id=cs_1",
+      );
+      try {
+        render(<CampaignDonateApp {...props} buttonLabel="Jetzt helfen" />);
+        expect(
+          await screen.findByText("Danke für deine Unterstützung!"),
+        ).toBeTruthy();
+        expect(plausible).toHaveBeenCalledWith(
+          "DonateConversion",
+          expect.anything(),
+        );
+        expect(plausible).not.toHaveBeenCalledWith(
+          "Checkout Failed",
+          expect.anything(),
+        );
+      } finally {
+        fetchMock.mockRestore();
+        window.history.replaceState(null, "", "/");
+      }
+    });
+
     it("counts for no test when the return URL carries none", async () => {
       const eventProps = await failedReturn("?vvp_cd_session_id=cs_1");
       expect(eventProps).not.toHaveProperty("experiment");
