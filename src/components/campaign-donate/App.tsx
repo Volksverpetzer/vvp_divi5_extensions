@@ -339,8 +339,15 @@ export const CampaignDonateApp = ({
     })
       .then((response) => response.json())
       .then((json) => {
-        if (json?.recorded) {
-          finishDonation(json.amount ?? 0, "stripe", returnTest);
+        // `pending`: the checkout completed but the payment is still
+        // clearing (SEPA Direct Debit is "unpaid" for days). The donor is
+        // done, so thank them; the webhook books it once the debit clears.
+        if (json?.recorded || json?.pending) {
+          finishDonation(
+            json.amount ?? checkoutAmount ?? 0,
+            "stripe",
+            returnTest,
+          );
         } else {
           track(
             "Checkout Failed",
