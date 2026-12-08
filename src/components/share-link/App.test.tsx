@@ -119,7 +119,7 @@ describe("ShareLinkApp", () => {
       url: URL_FULL,
     });
     expect(plausible).toHaveBeenCalledWith("Link Shared", {
-      props: { method: "native-share", url: URL_FULL },
+      props: { method: "native-share", url: URL_FULL, source: "website" },
     });
   });
 
@@ -148,7 +148,7 @@ describe("ShareLinkApp", () => {
     expect(writeText).toHaveBeenCalledWith(URL_FULL);
     expect(status()).toBe("Link kopiert!");
     expect(plausible).toHaveBeenCalledWith("Link Copied", {
-      props: { location: "share", url: URL_FULL },
+      props: { location: "share", url: URL_FULL, source: "website" },
     });
     const copyBtn = button("Link kopieren")!;
     const statusLine = container.querySelector(".vvp-share-link__status")!;
