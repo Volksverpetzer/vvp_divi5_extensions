@@ -161,6 +161,34 @@ describe("CampaignDonateApp A/B test", () => {
       }
     });
 
+    it("falls back to the stored checkout amount for a pending return", async () => {
+      const plausible = vi.fn();
+      window.plausible = plausible;
+      window.sessionStorage.setItem("vvp_cd_amount:cs_1", "3");
+      const fetchMock = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(
+          new Response(JSON.stringify({ recorded: false, pending: true })),
+        );
+      window.history.replaceState(
+        null,
+        "",
+        "/weihnachten/?vvp_cd_session_id=cs_1",
+      );
+      try {
+        render(<CampaignDonateApp {...props} buttonLabel="Jetzt helfen" />);
+        await screen.findByText("Danke für deine Unterstützung!");
+        const conversion = plausible.mock.calls.find(
+          ([event]) => event === "DonateConversion",
+        )?.[1]?.props;
+        expect(conversion).toMatchObject({ amount: "3", provider: "stripe" });
+      } finally {
+        fetchMock.mockRestore();
+        window.sessionStorage.clear();
+        window.history.replaceState(null, "", "/");
+      }
+    });
+
     it("counts for no test when the return URL carries none", async () => {
       const eventProps = await failedReturn("?vvp_cd_session_id=cs_1");
       expect(eventProps).not.toHaveProperty("experiment");
