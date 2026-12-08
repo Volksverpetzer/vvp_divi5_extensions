@@ -26,3 +26,4 @@ minimumReleaseAgeExclude:
   - "@typescript-eslint/visitor-keys@8.75.0"
   - eslint-config-prettier@10.2.0
   - vite@8.4.2
+  - "@volksverpetzer/ui-web@1.1.1"

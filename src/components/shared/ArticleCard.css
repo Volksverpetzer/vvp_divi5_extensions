@@ -212,18 +212,30 @@
   transition: background 0.15s ease;
 }
 
+/* Same restatement for dark mode, where the Badge (ui-web >= 1.1.1) puts
+   `linkText` on a tint toward black; the dark `primary` there is 3.79:1. */
+.dark .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category {
+  color: var(--vvp-link-text, #4a9cc7);
+}
+
 .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category--btn {
   cursor: pointer;
 }
 
+/* Hover/focus: underlined and slightly darker. The text keeps WCAG AA only
+   up to a 12% tint (4.64:1 for Volksverpetzer; the old 25% was 3.85:1), so
+   the underline carries the state. Dark mode deepens the tint toward black
+   (25%: 5.58:1 with linkText). */
 .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category--btn:hover,
 .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category--btn:focus-visible {
-  background: color-mix(in srgb, var(--vvp-primary, #1b7194) 25%, white);
+  background: color-mix(in srgb, var(--vvp-primary, #1b7194) 12%, white);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .dark .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category--btn:hover,
 .dark .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category--btn:focus-visible {
-  background: color-mix(in srgb, var(--vvp-primary, #1b7194) 15%, white);
+  background: color-mix(in srgb, var(--vvp-primary, #2e769c) 25%, black);
 }
 
 /* Plain-text category labels in the right-hand meta group (the Prüfpunkt
