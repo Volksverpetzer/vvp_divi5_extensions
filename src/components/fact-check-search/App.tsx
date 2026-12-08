@@ -86,10 +86,12 @@ export const FactCheckSearchApp: React.FC<FactCheckSearchAppProps> = ({
     }
 
     // Same event and props as the app (search_source "app") and the
-    // faktencheck site, so Plausible can split searches by origin. This
-    // widget queries the vector search, which the app calls "ai".
+    // faktencheck site, so Plausible can split searches by origin. The
+    // property names match the Plausible WordPress plugin's
+    // "WP Search Queries" event. This widget queries the vector search,
+    // which the app calls "ai".
     trackEvent("search", {
-      query: searchQuery,
+      search_query: searchQuery,
       search_source: "website",
       search_type: "ai",
     });
