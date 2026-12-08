@@ -19,9 +19,9 @@ describe("plausible helpers", () => {
   it("keeps the caller's props and never lets them override source", () => {
     const plausible = vi.fn();
     window.plausible = plausible;
-    trackEvent("search", { search_query: "tiere", source: "other" });
+    trackEvent("search", { search_query: "animals", source: "other" });
     expect(plausible).toHaveBeenCalledWith("search", {
-      props: { search_query: "tiere", source: "website" },
+      props: { search_query: "animals", source: "website" },
     });
   });
 
