@@ -126,25 +126,28 @@ trait RenderCallbackTrait
         }
 
         // "itemsToShow" is the number of items visible on first load and the
-        // batch size "Load more" reveals at a time. $render_cap bounds how
-        // many items are fetched/pre-rendered in total (hidden until
-        // revealed) so a large upstream feed (e.g. dozens of podcast
-        // episodes) can't bloat the page. Kept tight (2x, capped at 60) since
-        // every pre-rendered-but-hidden item still costs a full HTML+JSON
-        // payload on every page view — one "Load more" batch's worth of
-        // headroom is enough; a visitor who wants more can click again.
-        $items_to_show = (int) ($attrs['itemsToShow']['innerContent']['desktop']['value'] ?? 0);
-        if ($items_to_show <= 0) {
-            $items_to_show = 24;
-        }
-        $items_to_show = max(1, min($items_to_show, 60));
+        // batch size "Load more" reveals at a time. It is responsive: tablet
+        // and phone values (inheriting from the next-larger breakpoint when
+        // empty) are applied client-side via CSS classes, since the HTML is
+        // the same for every device — see render_overview() and
+        // src/components/content-overview/responsive-items.ts.
+        //
+        // $render_cap bounds how many items are fetched/pre-rendered in
+        // total (hidden until revealed) so a large upstream feed (e.g. dozens
+        // of podcast episodes) can't bloat the page. Kept tight (2x the
+        // largest breakpoint count, capped at 60) since every
+        // pre-rendered-but-hidden item still costs a full HTML+JSON payload
+        // on every page view — one "Load more" batch's worth of headroom is
+        // enough; a visitor who wants more can click again.
+        $items_to_show = self::resolve_items_to_show($attrs['itemsToShow']['innerContent'] ?? []);
+        $max_to_show   = max($items_to_show);
 
         // "showLoadMore" toggles the "Mehr laden" button. When off, there is
         // no reason to fetch/render anything past what's shown — cap the
-        // render budget at exactly $items_to_show instead of leaving
-        // headroom for a button that won't exist.
+        // render budget at exactly the largest itemsToShow instead of
+        // leaving headroom for a button that won't exist.
         $show_load_more = ($attrs['showLoadMore']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
-        $render_cap     = $show_load_more ? min($items_to_show * 2, 60) : $items_to_show;
+        $render_cap     = $show_load_more ? min($max_to_show * 2, self::MAX_ITEMS_TO_SHOW) : $max_to_show;
 
         // 1. Fetch -----------------------------------------------------------
 
@@ -417,6 +420,34 @@ trait RenderCallbackTrait
         }));
     }
 
+    /**
+     * Resolve the responsive "itemsToShow" attr into a count per breakpoint.
+     *
+     * An empty or invalid value inherits from the next-larger breakpoint, as
+     * Divi does; desktop falls back to 24. Each count is clamped to 1–60.
+     * Mirrors resolveItemsToShow() in responsive-items.ts.
+     *
+     * @param array $inner_content The attr's innerContent, keyed by breakpoint.
+     *
+     * @return array{desktop:int,tablet:int,phone:int}
+     */
+    private static function resolve_items_to_show($inner_content)
+    {
+        $parse = static function ($raw) {
+            $n = (int) $raw;
+            return $n > 0 ? min($n, self::MAX_ITEMS_TO_SHOW) : null;
+        };
+        $desktop = $parse($inner_content['desktop']['value'] ?? '') ?? 24;
+        $tablet  = $parse($inner_content['tablet']['value'] ?? '') ?? $desktop;
+        $phone   = $parse($inner_content['phone']['value'] ?? '') ?? $tablet;
+
+        return [
+            'desktop' => $desktop,
+            'tablet'  => $tablet,
+            'phone'   => $phone,
+        ];
+    }
+
     // -------------------------------------------------------------------------
     // Feed rendering
     // -------------------------------------------------------------------------
@@ -426,8 +457,9 @@ trait RenderCallbackTrait
      *
      * @param array  $feed_items         Flat list of typed feed items.
      * @param string $channel_image      Podcast channel artwork URL.
-     * @param int    $items_to_show      Items visible on first load; also the
-     *                                   "Load more" batch size.
+     * @param array  $items_to_show      Items visible on first load per
+     *                                   breakpoint (desktop/tablet/phone);
+     *                                   also the "Load more" batch sizes.
      * @param bool   $show_filter_toggle Whether to render the "Nur Artikel" toggle.
      * @param bool   $show_load_more     Whether to render the "Mehr laden" button.
      * @param string $headline_text      Section heading text.
@@ -446,40 +478,65 @@ trait RenderCallbackTrait
         // from "the N most recent items". Pinned items (the YouTube and
         // podcast banners) are additionally always visible regardless of
         // rank — see the "_pinned" tagging in build_overview_html().
+        //
+        // An item past the largest breakpoint count gets the `hidden`
+        // attribute (hidden everywhere); an item past only some breakpoints'
+        // counts gets a `vvp-co--hide-<breakpoint>` class per breakpoint,
+        // which style.css hides inside that breakpoint's media query.
+        $max_to_show = max($items_to_show);
         foreach ($feed_items as $rank => &$item) {
-            $item['_visible'] = !empty($item['_pinned']) || $rank < $items_to_show;
+            $item['_hidden_all'] = false;
+            $item['_hide_on']    = [];
+            if (!empty($item['_pinned'])) {
+                continue;
+            }
+            if ($rank >= $max_to_show) {
+                $item['_hidden_all'] = true;
+                continue;
+            }
+            foreach ($items_to_show as $breakpoint => $count) {
+                if ($rank >= $count) {
+                    $item['_hide_on'][] = $breakpoint;
+                }
+            }
         }
         unset($item);
 
-        $rows         = self::group_feed_rows($feed_items, 3);
-        $feed_html    = '';
-        $index        = 0;
-        $hidden_count = 0;
+        $rows      = self::group_feed_rows($feed_items, 3);
+        $feed_html = '';
+        $index     = 0;
+        // Per breakpoint: does anything start out hidden there? Decides
+        // whether "Mehr laden" is shown at that breakpoint.
+        $hidden_on = array_fill_keys(array_keys($items_to_show), false);
 
         foreach ($rows as $row) {
             foreach ($row['items'] as $item) {
                 $kind       = esc_attr($item['kind']);
-                $is_hidden  = empty($item['_visible']);
+                $is_hidden  = !empty($item['_hidden_all']);
+                $hide_class = '';
+                foreach ($item['_hide_on'] as $breakpoint) {
+                    $hide_class .= ' vvp-co--hide-' . $breakpoint;
+                }
                 $item_attrs = ' data-co-index="' . $index . '"' . ($is_hidden ? ' hidden' : '');
                 switch ($item['kind']) {
                     case 'podcast_banner':
-                        $feed_html .= '<div class="vvp-co__feed-item vvp-co__feed-item--podcast" data-co-kind="' . $kind . '"' . $item_attrs . '>'
+                        $feed_html .= '<div class="vvp-co__feed-item vvp-co__feed-item--podcast' . $hide_class . '" data-co-kind="' . $kind . '"' . $item_attrs . '>'
                             . self::render_podcast_banner($item['data'], $channel_image)
                             . '</div>';
                         break;
                     case 'youtube_banner':
                     case 'youtube':
-                        $feed_html .= '<div class="vvp-co__feed-item vvp-co__feed-item--youtube-banner" data-co-kind="youtube"' . $item_attrs . '>'
+                        $feed_html .= '<div class="vvp-co__feed-item vvp-co__feed-item--youtube-banner' . $hide_class . '" data-co-kind="youtube"' . $item_attrs . '>'
                             . self::render_youtube_banner($item['data'])
                             . '</div>';
                         break;
                     case 'article':
-                        $feed_html .= '<div class="vvp-co__feed-item" data-co-kind="' . $kind . '"' . $item_attrs . '>'
+                        $feed_html .= '<div class="vvp-co__feed-item' . $hide_class . '" data-co-kind="' . $kind . '"' . $item_attrs . '>'
                             . self::render_featured_card($item['data'])
                             . '</div>';
                         break;
                     case 'insta':
-                        $feed_html .= '<div class="vvp-co__feed-item" data-co-kind="' . $kind . '"' . $item_attrs . '>'
+                        $feed_html .= '<div class="vvp-co__feed-item' . $hide_class . '" data-co-kind="' . $kind . '"' . $item_attrs . '>'
                             . self::render_insta_card($item['data'])
                             . '</div>';
                         break;
@@ -488,8 +545,10 @@ trait RenderCallbackTrait
                         continue 2;
                 }
                 $index++;
-                if ($is_hidden) {
-                    $hidden_count++;
+                foreach ($hidden_on as $breakpoint => $_) {
+                    if ($is_hidden || in_array($breakpoint, $item['_hide_on'], true)) {
+                        $hidden_on[$breakpoint] = true;
+                    }
                 }
             }
         }
@@ -522,8 +581,20 @@ trait RenderCallbackTrait
 
         $load_more_html = '';
         if ($show_load_more) {
-            $load_more_html = '<button type="button" class="vvp-co__load-more-btn" data-co-load-more data-co-batch-size="'
-                . (int) $items_to_show . '"' . ($hidden_count > 0 ? '' : ' hidden') . '>Mehr laden</button>';
+            // Shown only at breakpoints where something starts out hidden;
+            // the per-breakpoint batch sizes let frontend.tsx reveal the
+            // right amount for the visitor's viewport.
+            $btn_hide_class = '';
+            foreach ($hidden_on as $breakpoint => $has_hidden) {
+                if (!$has_hidden) {
+                    $btn_hide_class .= ' vvp-co--hide-' . $breakpoint;
+                }
+            }
+            $load_more_html = '<button type="button" class="vvp-co__load-more-btn' . $btn_hide_class . '" data-co-load-more'
+                . ' data-co-batch-size="' . (int) $items_to_show['desktop'] . '"'
+                . ' data-co-batch-size-tablet="' . (int) $items_to_show['tablet'] . '"'
+                . ' data-co-batch-size-phone="' . (int) $items_to_show['phone'] . '"'
+                . (in_array(true, $hidden_on, true) ? '' : ' hidden') . '>Mehr laden</button>';
         }
 
         return '<div class="vvp-co__wrapper">'
