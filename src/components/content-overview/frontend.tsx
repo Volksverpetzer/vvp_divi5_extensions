@@ -203,10 +203,40 @@ const initLoadMoreButton = (button: HTMLButtonElement) => {
   const grid = wrapper?.querySelector<HTMLElement>(".vvp-co__feed-grid");
   if (!grid) return;
 
+  // Before the first click, CSS handles every breakpoint. After it, the
+  // hiding is plain `hidden` attributes for the breakpoint active at that
+  // moment, so a resize/rotation to a breakpoint with a larger count would
+  // leave too few items visible. Top up to the new breakpoint's count when
+  // that happens — never hide what the visitor already revealed.
+  let expanded = false;
+  let lastBreakpoint = breakpointForWidth(window.innerWidth);
+  window.addEventListener("resize", () => {
+    const breakpoint = breakpointForWidth(window.innerWidth);
+    if (!expanded || breakpoint === lastBreakpoint) return;
+    lastBreakpoint = breakpoint;
+    const items = Array.from(
+      grid.querySelectorAll<HTMLElement>(".vvp-co__feed-item"),
+    );
+    let missing =
+      batchSizeFor(button) - items.filter((item) => !item.hidden).length;
+    for (const item of items) {
+      if (missing <= 0) break;
+      if (item.hidden) {
+        item.hidden = false;
+        missing--;
+      }
+    }
+    if (!grid.querySelector(".vvp-co__feed-item[hidden]")) {
+      button.hidden = true;
+    }
+  });
+
   button.addEventListener("click", () => {
     const batchSize = batchSizeFor(button);
     materializeResponsiveHiding(grid);
     button.classList.remove(...BREAKPOINTS.map(hideClass));
+    expanded = true;
+    lastBreakpoint = breakpointForWidth(window.innerWidth);
 
     // While "Nur Artikel" is active, non-article items stay CSS-hidden
     // (applyArticlesFilter) even after their `hidden` attribute is

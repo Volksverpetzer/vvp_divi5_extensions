@@ -51,3 +51,43 @@ describe("Mehr laden on phone", () => {
     expect(button().hidden).toBe(true);
   });
 });
+
+describe("Mehr laden after a resize", () => {
+  it("tops up to the new breakpoint's count without hiding revealed items", async () => {
+    const setWidth = (value: number) =>
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value,
+      });
+    // desktop=2, phone=5: items 2–4 start hidden on desktop only, 5 everywhere.
+    setWidth(1280);
+    document.body.innerHTML = `
+<div class="vvp-co__wrapper">
+  <div class="vvp-co__feed-grid">
+    <div class="vvp-co__feed-item" data-co-kind="article"></div>
+    <div class="vvp-co__feed-item" data-co-kind="article"></div>
+    <div class="vvp-co__feed-item vvp-co--hide-desktop vvp-co--hide-tablet" data-co-kind="article"></div>
+    <div class="vvp-co__feed-item vvp-co--hide-desktop vvp-co--hide-tablet" data-co-kind="article"></div>
+    <div class="vvp-co__feed-item vvp-co--hide-desktop vvp-co--hide-tablet" data-co-kind="article"></div>
+    <div class="vvp-co__feed-item" data-co-kind="article" hidden></div>
+    <div class="vvp-co__feed-item" data-co-kind="article" hidden></div>
+  </div>
+  <button type="button" class="vvp-co__load-more-btn" data-co-load-more
+    data-co-batch-size="2" data-co-batch-size-tablet="2" data-co-batch-size-phone="5">Mehr laden</button>
+</div>`;
+    // Let the MutationObserver in frontend.tsx initialise the new button.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    button().click(); // desktop: 2 → 4 visible
+    expect(items().filter((el) => !el.hidden)).toHaveLength(4);
+
+    setWidth(375);
+    window.dispatchEvent(new Event("resize")); // phone: at least 5
+    expect(items().filter((el) => !el.hidden)).toHaveLength(5);
+
+    setWidth(1280);
+    window.dispatchEvent(new Event("resize")); // back to desktop: keep 5
+    expect(items().filter((el) => !el.hidden)).toHaveLength(5);
+    expect(button().hidden).toBe(false);
+  });
+});
