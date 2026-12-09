@@ -44,6 +44,13 @@ class ContentOverview implements DependencyInterface
     public const YT_SHORT_MAX_SECONDS = 180;
 
     /**
+     * Upper bound for "Anzahl der Einträge" (itemsToShow) and for the total
+     * number of pre-rendered feed items. Mirrors MAX_ITEMS_TO_SHOW in
+     * src/components/content-overview/responsive-items.ts.
+     */
+    public const MAX_ITEMS_TO_SHOW = 60;
+
+    /**
      * ID of the post the hero Artikelkarte rendered during this request, or
      * null if none has (yet).
      *

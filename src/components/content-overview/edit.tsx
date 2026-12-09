@@ -17,6 +17,13 @@ import { PodcastBanner } from "./PodcastBanner";
 import { YouTubeBanner } from "./YouTubeBanner";
 import { catPlaceholderImage } from "../shared/catPlaceholder";
 import { beardPlaceholderImage } from "../shared/beardPlaceholder";
+import {
+  BREAKPOINTS,
+  hideClass,
+  maxItemsToShow,
+  resolveItemsToShow,
+  visibilityForRank,
+} from "./responsive-items";
 
 // ── Example data ─────────────────────────────────────────────────────────────
 
@@ -199,14 +206,10 @@ const readSettings = (attrs: ContentOverviewEditProps["attrs"]) => {
   const hasArticles = showVvpArticles || showPpArticles;
   const hasNonArticles = showInstagram || showYoutube || showPodcast;
 
-  const rawItemsToShow = parseInt(
-    a.itemsToShow?.innerContent?.desktop?.value ?? "",
-    10,
-  );
-  const itemsToShow =
-    Number.isFinite(rawItemsToShow) && rawItemsToShow > 0
-      ? Math.max(1, Math.min(rawItemsToShow, 60))
-      : 24;
+  // Per breakpoint, so the builder's tablet/phone previews (which resize
+  // the preview iframe) show the matching count via the same CSS classes
+  // as the live page.
+  const itemsToShow = resolveItemsToShow(a.itemsToShow?.innerContent);
 
   const showLoadMore = a.showLoadMore?.innerContent?.desktop?.value !== "off";
   const showHeadline = a.showHeadline?.innerContent?.desktop?.value !== "off";
@@ -314,8 +317,28 @@ export const ContentOverviewEdit = (
     });
   }
 
-  const visibleBlocks = blocks.slice(0, settings.itemsToShow);
-  const hasMoreBlocks = blocks.length > settings.itemsToShow;
+  const counts = settings.itemsToShow;
+  const visibleBlocks = blocks
+    .slice(0, maxItemsToShow(counts))
+    .map((block, rank) => {
+      const { hideOn } = visibilityForRank(rank, counts);
+      if (hideOn.length === 0) return block;
+      const node = block.node as ReactElement<{ className?: string }>;
+      return {
+        ...block,
+        node: React.cloneElement(node, {
+          className: [node.props.className, ...hideOn.map(hideClass)]
+            .filter(Boolean)
+            .join(" "),
+        }),
+      };
+    });
+  // Mirrors the live page: the button is hidden at breakpoints where
+  // every block already fits.
+  const loadMoreHideClasses = BREAKPOINTS.filter(
+    (bp) => blocks.length <= counts[bp],
+  ).map(hideClass);
+  const hasMoreBlocks = loadMoreHideClasses.length < BREAKPOINTS.length;
 
   return (
     <ModuleContainer
@@ -359,7 +382,13 @@ export const ContentOverviewEdit = (
         </div>
 
         {settings.showLoadMore && hasMoreBlocks && (
-          <button type="button" className="vvp-co__load-more-btn" disabled>
+          <button
+            type="button"
+            className={["vvp-co__load-more-btn", ...loadMoreHideClasses].join(
+              " ",
+            )}
+            disabled
+          >
             Mehr laden
           </button>
         )}

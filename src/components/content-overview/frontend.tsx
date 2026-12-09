@@ -27,6 +27,7 @@ import { InstagramSlideshow } from "./InstagramSlideshow";
 import { PodcastBanner } from "./PodcastBanner";
 import { YouTubeBanner, type YouTubeBannerProps } from "./YouTubeBanner";
 import { trackEvent } from "../../utils/plausible";
+import { BREAKPOINTS, breakpointForWidth, hideClass } from "./responsive-items";
 import {
   ArticleCard,
   type ArticleCardProps,
@@ -169,14 +170,44 @@ const initToggles = () => {
     });
 };
 
+/**
+ * The "Mehr laden" batch size for the current viewport. Older cached markup
+ * only carries `data-co-batch-size` (desktop), so fall back to that.
+ */
+const batchSizeFor = (button: HTMLButtonElement): number => {
+  const breakpoint = breakpointForWidth(window.innerWidth);
+  const fallback = parseInt(button.dataset.coBatchSize || "", 10) || 12;
+  if (breakpoint === "desktop") return fallback;
+  const key =
+    breakpoint === "tablet" ? "coBatchSizeTablet" : "coBatchSizePhone";
+  return parseInt(button.dataset[key] || "", 10) || fallback;
+};
+
+/**
+ * Turn the per-breakpoint initial state (vvp-co--hide-<breakpoint> classes,
+ * applied by CSS media queries — see responsive-items.ts) into plain
+ * `hidden` attributes for the current breakpoint, so revealing works the
+ * same everywhere from here on.
+ */
+const materializeResponsiveHiding = (grid: HTMLElement) => {
+  const current = hideClass(breakpointForWidth(window.innerWidth));
+  const classes = BREAKPOINTS.map(hideClass);
+  grid.querySelectorAll<HTMLElement>(".vvp-co__feed-item").forEach((item) => {
+    if (item.classList.contains(current)) item.hidden = true;
+    item.classList.remove(...classes);
+  });
+};
+
 const initLoadMoreButton = (button: HTMLButtonElement) => {
   const wrapper = button.closest(".vvp-co__wrapper");
   const grid = wrapper?.querySelector<HTMLElement>(".vvp-co__feed-grid");
   if (!grid) return;
 
-  const batchSize = parseInt(button.dataset.coBatchSize || "", 10) || 12;
-
   button.addEventListener("click", () => {
+    const batchSize = batchSizeFor(button);
+    materializeResponsiveHiding(grid);
+    button.classList.remove(...BREAKPOINTS.map(hideClass));
+
     // While "Nur Artikel" is active, non-article items stay CSS-hidden
     // (applyArticlesFilter) even after their `hidden` attribute is
     // removed — revealing a batch that happens to be all non-article
