@@ -14,6 +14,7 @@ const initAll = () => {
     const title = mount.getAttribute("data-title") || "";
     const text = mount.getAttribute("data-text") || "";
     const buttonText = mount.getAttribute("data-button-text") || "";
+    const showUrl = isOn(mount.getAttribute("data-show-url"));
     const showQr = isOn(mount.getAttribute("data-show-qr"));
     const showBackground = isOn(mount.getAttribute("data-show-background"));
     const url = safeShareUrl(
@@ -27,6 +28,7 @@ const initAll = () => {
         text={text}
         url={url}
         buttonText={buttonText}
+        showUrl={showUrl}
         showQr={showQr}
         showBackground={showBackground}
       />,
