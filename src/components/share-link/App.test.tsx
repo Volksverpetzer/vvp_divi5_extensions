@@ -98,6 +98,11 @@ describe("ShareLinkApp", () => {
     expect(container.querySelector(".vvp-share-link__title")).toBeNull();
   });
 
+  it("omits the link text when showUrl is false", async () => {
+    await mount({ showUrl: false });
+    expect(container.querySelector(".vvp-share-link__url")).toBeNull();
+  });
+
   it("omits the QR block when showQr is false", async () => {
     await mount({ showQr: false });
     expect(container.querySelector(".vvp-share-link__qr")).toBeNull();

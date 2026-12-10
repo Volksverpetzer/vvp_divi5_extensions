@@ -6,6 +6,7 @@ export interface ShareLinkAttrs {
   text: object;
   url: object;
   buttonText: object;
+  showUrl: object;
   showQr: object;
   showBackground: object;
 }

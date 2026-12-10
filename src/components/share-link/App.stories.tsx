@@ -18,6 +18,7 @@ export const Default: Story = {
     text: "Zeig deinen Freunden, wie sie mitmachen können.",
     url: "https://volksverpetzer.de/weihnachten/",
     buttonText: "",
+    showUrl: true,
     showQr: true,
     showBackground: true,
     track: false,
@@ -37,6 +38,10 @@ export const NoText: Story = {
 
 export const NoTitle: Story = {
   args: { ...Default.args, title: "" },
+};
+
+export const NoUrl: Story = {
+  args: { ...Default.args, showUrl: false },
 };
 
 export const NoQr: Story = {

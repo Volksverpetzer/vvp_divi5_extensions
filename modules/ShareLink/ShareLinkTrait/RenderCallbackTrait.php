@@ -91,6 +91,7 @@ trait RenderCallbackTrait
         $text            = trim($attrs['text']['innerContent']['desktop']['value'] ?? '');
         $url             = $attrs['url']['innerContent']['desktop']['value'] ?? '';
         $button_text     = trim($attrs['buttonText']['innerContent']['desktop']['value'] ?? '');
+        $show_url        = ($attrs['showUrl']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
         $show_qr         = ($attrs['showQr']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
         $show_background = ($attrs['showBackground']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
 
@@ -101,6 +102,7 @@ trait RenderCallbackTrait
             // esc_url() strips disallowed schemes; the client re-validates too.
             'data-url'             => esc_url(self::resolve_share_url($url)),
             'data-button-text'     => esc_attr($button_text),
+            'data-show-url'        => $show_url ? 'on' : 'off',
             'data-show-qr'         => $show_qr ? 'on' : 'off',
             'data-show-background' => $show_background ? 'on' : 'off',
         ];

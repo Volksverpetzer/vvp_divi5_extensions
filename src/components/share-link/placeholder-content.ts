@@ -6,6 +6,7 @@ export const placeholderContent = {
   text: { innerContent: { desktop: { value: "" } } },
   url: { innerContent: { desktop: { value: "" } } },
   buttonText: { innerContent: { desktop: { value: "" } } },
+  showUrl: { innerContent: { desktop: { value: "on" } } },
   showQr: { innerContent: { desktop: { value: "on" } } },
   showBackground: { innerContent: { desktop: { value: "on" } } },
 };

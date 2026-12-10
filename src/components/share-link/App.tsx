@@ -19,6 +19,8 @@ export type ShareLinkAppProps = {
   url: string;
   /** Copy button label; empty means "Link kopieren". */
   buttonText?: string;
+  /** false: hide the link text; it is still shared and copied. */
+  showUrl?: boolean;
   showQr?: boolean;
   /** false: no background box (no surface colour, padding or radius). */
   showBackground?: boolean;
@@ -52,6 +54,7 @@ export const ShareLinkApp = ({
   text,
   url,
   buttonText = "",
+  showUrl = true,
   showQr = true,
   showBackground = true,
   track = true,
@@ -125,9 +128,11 @@ export const ShareLinkApp = ({
       <div className="vvp-share-link__body">
         {heading && <h3 className="vvp-share-link__title">{heading}</h3>}
         {text && <p className="vvp-share-link__text">{text}</p>}
-        <a className="vvp-share-link__url" href={url} title={url}>
-          {displayUrl(url)}
-        </a>
+        {showUrl && (
+          <a className="vvp-share-link__url" href={url} title={url}>
+            {displayUrl(url)}
+          </a>
+        )}
         <div className="vvp-share-link__actions">
           {canShare && (
             <Button
