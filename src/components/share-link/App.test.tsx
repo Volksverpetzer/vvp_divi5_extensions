@@ -139,6 +139,11 @@ describe("ShareLinkApp", () => {
       idle: "kopieren",
       done: "kopiert!",
     });
+    expect(copyLabelParts("kopieren")).toEqual({
+      prefix: "",
+      idle: "kopieren",
+      done: "kopiert!",
+    });
     expect(copyLabelParts("Teilen per Link")).toEqual({
       prefix: "",
       idle: "Teilen per Link",

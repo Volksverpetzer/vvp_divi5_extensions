@@ -34,16 +34,17 @@ const noopSubscribe = () => () => {};
 /**
  * Splits the copy button label for the copied crossfade. A label ending in
  * "kopieren" keeps everything before it in place and only swaps that word
- * ("Link kopieren" -> "Link kopiert!"); any other label is swapped as a
- * whole for "Kopiert!".
+ * ("Link kopieren" -> "Link kopiert!", "kopieren" -> "kopiert!"); any
+ * other label is swapped as a whole for "Kopiert!".
  */
 export const copyLabelParts = (
   label: string,
 ): { prefix: string; idle: string; done: string } => {
-  const match = /^(.*\s)kopieren$/i.exec(label);
-  return match
-    ? { prefix: match[1], idle: label.slice(match[1].length), done: "kopiert!" }
-    : { prefix: "", idle: label, done: "Kopiert!" };
+  // The prefix is optional, so a bare "kopieren" swaps too.
+  const match = /^(.*\s)?kopieren$/i.exec(label);
+  if (!match) return { prefix: "", idle: label, done: "Kopiert!" };
+  const prefix = match[1] ?? "";
+  return { prefix, idle: label.slice(prefix.length), done: "kopiert!" };
 };
 
 export const ShareLinkApp = ({
