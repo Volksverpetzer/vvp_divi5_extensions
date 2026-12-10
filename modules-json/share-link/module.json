@@ -55,8 +55,8 @@
             "priority": 10,
             "render": true,
             "attrName": "title.innerContent",
-            "label": "Titel",
-            "description": "Überschrift der Box.",
+            "label": "Überschrift (optional)",
+            "description": "Überschrift der Box. Leer lassen, um keine Überschrift anzuzeigen.",
             "features": {
               "sticky": false,
               "dynamicContent": false
@@ -117,7 +117,7 @@
         }
       }
     },
-    "qrLabel": {
+    "buttonText": {
       "type": "object",
       "settings": {
         "innerContent": {
@@ -126,15 +126,63 @@
             "groupName": "mainContent",
             "priority": 40,
             "render": true,
-            "attrName": "qrLabel.innerContent",
-            "label": "QR-Beschriftung",
-            "description": "Beschriftung unter dem QR-Code.",
+            "attrName": "buttonText.innerContent",
+            "label": "Button-Text (optional)",
+            "description": "Beschriftung des Kopieren-Buttons. Leer lassen für „Link kopieren“.",
             "features": {
               "sticky": false,
               "dynamicContent": false
             },
             "component": {
               "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "showQr": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 50,
+            "render": true,
+            "attrName": "showQr.innerContent",
+            "label": "QR-Code anzeigen",
+            "description": "Zeigt auf Desktop-Geräten einen QR-Code des Links an.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/toggle",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "showBackground": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 60,
+            "render": true,
+            "attrName": "showBackground.innerContent",
+            "label": "Hintergrundbox anzeigen",
+            "description": "Zeigt die Box mit Hintergrundfarbe und Innenabstand. Aus: Inhalt ohne Box.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/toggle",
               "type": "field"
             }
           }

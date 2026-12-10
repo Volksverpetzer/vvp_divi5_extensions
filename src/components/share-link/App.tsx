@@ -9,13 +9,19 @@ import React, {
 import { Button } from "@volksverpetzer/ui-web";
 import { trackEvent } from "../../utils/plausible";
 import { displayUrl, qrSvg } from "./share-url";
+import { DEFAULT_BUTTON_TEXT, QR_LABEL } from "./constants";
 
 export type ShareLinkAppProps = {
+  /** Empty: no heading. */
   title: string;
   text: string;
   /** Already validated by the caller (safeShareUrl). */
   url: string;
-  qrLabel: string;
+  /** Copy button label; empty means "Link kopieren". */
+  buttonText?: string;
+  showQr?: boolean;
+  /** false: no background box (no surface colour, padding or radius). */
+  showBackground?: boolean;
   /** Plausible events; callers pass false in the Visual Builder/Storybook. */
   track?: boolean;
 };
@@ -25,13 +31,34 @@ const COPIED_MESSAGE = "Link kopiert!";
 
 const noopSubscribe = () => () => {};
 
+/**
+ * Splits the copy button label for the copied crossfade. A label ending in
+ * "kopieren" keeps everything before it in place and only swaps that word
+ * ("Link kopieren" -> "Link kopiert!", "kopieren" -> "kopiert!"); any
+ * other label is swapped as a whole for "Kopiert!".
+ */
+export const copyLabelParts = (
+  label: string,
+): { prefix: string; idle: string; done: string } => {
+  // The prefix is optional, so a bare "kopieren" swaps too.
+  const match = /^(.*\s)?kopieren$/i.exec(label);
+  if (!match) return { prefix: "", idle: label, done: "Kopiert!" };
+  const prefix = match[1] ?? "";
+  return { prefix, idle: label.slice(prefix.length), done: "kopiert!" };
+};
+
 export const ShareLinkApp = ({
   title,
   text,
   url,
-  qrLabel,
+  buttonText = "",
+  showQr = true,
+  showBackground = true,
   track = true,
 }: ShareLinkAppProps): ReactElement => {
+  const copyLabel = buttonText.trim() || DEFAULT_BUTTON_TEXT;
+  const { prefix, idle, done } = copyLabelParts(copyLabel);
+  const heading = title.trim();
   // false on the server and during hydration, then the real value.
   const canShare = useSyncExternalStore(
     noopSubscribe,
@@ -50,7 +77,7 @@ export const ShareLinkApp = ({
     [],
   );
 
-  const svg = useMemo(() => qrSvg(url), [url]);
+  const svg = useMemo(() => (showQr ? qrSvg(url) : ""), [showQr, url]);
 
   const showStatus = (message: string, success = false) => {
     setStatus(message);
@@ -83,18 +110,20 @@ export const ShareLinkApp = ({
   };
 
   return (
-    <div className="vvp-share-link">
+    <div
+      className={`vvp-share-link${showBackground ? "" : " vvp-share-link--plain"}`}
+    >
       {svg && (
         <div className="vvp-share-link__qr">
           <div
             className="vvp-share-link__qr-code"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
-          <span className="vvp-share-link__qr-label">{qrLabel}</span>
+          <span className="vvp-share-link__qr-label">{QR_LABEL}</span>
         </div>
       )}
       <div className="vvp-share-link__body">
-        <h3 className="vvp-share-link__title">{title}</h3>
+        {heading && <h3 className="vvp-share-link__title">{heading}</h3>}
         {text && <p className="vvp-share-link__text">{text}</p>}
         <a className="vvp-share-link__url" href={url} title={url}>
           {displayUrl(url)}
@@ -116,15 +145,15 @@ export const ShareLinkApp = ({
             className={`vvp-share-link__btn vvp-share-link__btn--copy${
               copied ? " is-copied" : ""
             }`}
-            aria-label="Link kopieren"
+            aria-label={copyLabel}
             onClick={handleCopy}
           >
-            {/* "Link" stays put; only the second word crossfades. */}
+            {/* The prefix ("Link ") stays put; only the rest crossfades. */}
             <span className="vvp-share-link__copy-label" aria-hidden="true">
-              Link{" "}
+              {prefix}
               <span className="vvp-share-link__copy-swap">
-                <span className="vvp-share-link__copy-idle">kopieren</span>
-                <span className="vvp-share-link__copy-done">kopiert!</span>
+                <span className="vvp-share-link__copy-idle">{idle}</span>
+                <span className="vvp-share-link__copy-done">{done}</span>
               </span>
             </span>
           </Button>

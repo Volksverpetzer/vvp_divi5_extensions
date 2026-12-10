@@ -2,7 +2,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { ShareLinkApp } from "./App";
 import { safeShareUrl } from "./share-url";
-import { DEFAULT_QR_LABEL, DEFAULT_TITLE } from "./constants";
+import { isOn } from "./constants";
 
 const initAll = () => {
   const mounts = document.querySelectorAll<HTMLElement>(
@@ -11,16 +11,25 @@ const initAll = () => {
   mounts.forEach((mount) => {
     mount.setAttribute("data-share-link-initialized", "true");
 
-    const title = mount.getAttribute("data-title") || DEFAULT_TITLE;
+    const title = mount.getAttribute("data-title") || "";
     const text = mount.getAttribute("data-text") || "";
-    const qrLabel = mount.getAttribute("data-qr-label") || DEFAULT_QR_LABEL;
+    const buttonText = mount.getAttribute("data-button-text") || "";
+    const showQr = isOn(mount.getAttribute("data-show-qr"));
+    const showBackground = isOn(mount.getAttribute("data-show-background"));
     const url = safeShareUrl(
       mount.getAttribute("data-url") || "",
       window.location.origin + window.location.pathname,
     );
 
     createRoot(mount).render(
-      <ShareLinkApp title={title} text={text} url={url} qrLabel={qrLabel} />,
+      <ShareLinkApp
+        title={title}
+        text={text}
+        url={url}
+        buttonText={buttonText}
+        showQr={showQr}
+        showBackground={showBackground}
+      />,
     );
   });
 };
