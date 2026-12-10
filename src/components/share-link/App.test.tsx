@@ -1,7 +1,7 @@
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ShareLinkApp } from "./App";
+import { ShareLinkApp, copyLabelParts } from "./App";
 
 const URL_FULL = "https://volksverpetzer.de/weihnachten/";
 const TITLE = '<b>Hi</b> "x"';
@@ -22,13 +22,7 @@ const mount = async (
 ) => {
   await act(async () => {
     root.render(
-      <ShareLinkApp
-        title={TITLE}
-        text={TEXT}
-        url={URL_FULL}
-        qrLabel="Scan mit dem Handy"
-        {...props}
-      />,
+      <ShareLinkApp title={TITLE} text={TEXT} url={URL_FULL} {...props} />,
     );
   });
 };
@@ -97,6 +91,59 @@ describe("ShareLinkApp", () => {
     expect(
       container.querySelector(".vvp-share-link__qr-label")?.textContent,
     ).toBe("Scan mit dem Handy");
+  });
+
+  it("omits the heading when the title is empty", async () => {
+    await mount({ title: "  " });
+    expect(container.querySelector(".vvp-share-link__title")).toBeNull();
+  });
+
+  it("omits the QR block when showQr is false", async () => {
+    await mount({ showQr: false });
+    expect(container.querySelector(".vvp-share-link__qr")).toBeNull();
+  });
+
+  it("drops the background box when showBackground is false", async () => {
+    await mount();
+    const box = container.querySelector(".vvp-share-link")!;
+    expect(box.classList.contains("vvp-share-link--plain")).toBe(false);
+    await mount({ showBackground: false });
+    expect(box.classList.contains("vvp-share-link--plain")).toBe(true);
+  });
+
+  it("uses a custom copy button text", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubNavigator("clipboard", { writeText });
+    await mount({ buttonText: "Aktion teilen" });
+    expect(button("Link kopieren")).toBeUndefined();
+    const btn = button("Aktion teilen")!;
+    expect(btn.querySelector(".vvp-share-link__copy-idle")?.textContent).toBe(
+      "Aktion teilen",
+    );
+    await act(async () => {
+      btn.click();
+    });
+    await flush();
+    expect(writeText).toHaveBeenCalledWith(URL_FULL);
+    expect(btn.classList.contains("is-copied")).toBe(true);
+  });
+
+  it("splits the copy label for the crossfade", () => {
+    expect(copyLabelParts("Link kopieren")).toEqual({
+      prefix: "Link ",
+      idle: "kopieren",
+      done: "kopiert!",
+    });
+    expect(copyLabelParts("Adresse kopieren")).toEqual({
+      prefix: "Adresse ",
+      idle: "kopieren",
+      done: "kopiert!",
+    });
+    expect(copyLabelParts("Teilen per Link")).toEqual({
+      prefix: "",
+      idle: "Teilen per Link",
+      done: "Kopiert!",
+    });
   });
 
   it("hides Teilen without navigator.share", async () => {

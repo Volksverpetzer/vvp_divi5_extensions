@@ -12,6 +12,14 @@
   font-family: var(--vvp-font-family, inherit);
 }
 
+/* "Hintergrundbox anzeigen" off: no box, the content sits flush with the
+   surrounding text. */
+.vvp-share-link--plain {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
 .vvp-share-link__qr {
   flex: 0 0 auto;
   display: flex;

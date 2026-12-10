@@ -20,9 +20,6 @@ use VVP\Divi5\ShareLink\ShareLink;
 
 trait RenderCallbackTrait
 {
-    const DEFAULT_TITLE    = 'Teile die Aktion!';
-    const DEFAULT_QR_LABEL = 'Scan mit dem Handy';
-
     /**
      * Resolves the link to share. Empty means the current page; a root-relative
      * path becomes an absolute URL on this site; anything that is not http(s)
@@ -88,22 +85,24 @@ trait RenderCallbackTrait
     {
         // Fields declared with attrName "<name>.innerContent" in module.json
         // are stored under attrs.<name>.innerContent.<bp>.value.
-        $title    = trim($attrs['title']['innerContent']['desktop']['value'] ?? '');
-        $text     = trim($attrs['text']['innerContent']['desktop']['value'] ?? '');
-        $url      = $attrs['url']['innerContent']['desktop']['value'] ?? '';
-        $qr_label = trim($attrs['qrLabel']['innerContent']['desktop']['value'] ?? '');
-
-        // Defaults apply when empty so an old save without the field still shows them.
-        $title    = '' !== $title ? $title : self::DEFAULT_TITLE;
-        $qr_label = '' !== $qr_label ? $qr_label : self::DEFAULT_QR_LABEL;
+        // An empty title means no heading; an empty button text means the
+        // client's default „Link kopieren“. Toggles missing from old saves are on.
+        $title           = trim($attrs['title']['innerContent']['desktop']['value'] ?? '');
+        $text            = trim($attrs['text']['innerContent']['desktop']['value'] ?? '');
+        $url             = $attrs['url']['innerContent']['desktop']['value'] ?? '';
+        $button_text     = trim($attrs['buttonText']['innerContent']['desktop']['value'] ?? '');
+        $show_qr         = ($attrs['showQr']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
+        $show_background = ($attrs['showBackground']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
 
         $mount_attrs = [
-            'class'         => 'vvp-share-link__mount',
-            'data-title'    => esc_attr($title),
-            'data-text'     => esc_attr($text),
+            'class'                => 'vvp-share-link__mount',
+            'data-title'           => esc_attr($title),
+            'data-text'            => esc_attr($text),
             // esc_url() strips disallowed schemes; the client re-validates too.
-            'data-url'      => esc_url(self::resolve_share_url($url)),
-            'data-qr-label' => esc_attr($qr_label),
+            'data-url'             => esc_url(self::resolve_share_url($url)),
+            'data-button-text'     => esc_attr($button_text),
+            'data-show-qr'         => $show_qr ? 'on' : 'off',
+            'data-show-background' => $show_background ? 'on' : 'off',
         ];
 
         $parent       = BlockParserStore::get_parent($block->parsed_block['id'], $block->parsed_block['storeInstance']);

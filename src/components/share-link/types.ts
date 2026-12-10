@@ -5,7 +5,9 @@ export interface ShareLinkAttrs {
   title: object;
   text: object;
   url: object;
-  qrLabel: object;
+  buttonText: object;
+  showQr: object;
+  showBackground: object;
 }
 
 export type ShareLinkEditProps =
