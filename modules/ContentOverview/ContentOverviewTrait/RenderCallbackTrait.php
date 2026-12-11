@@ -383,6 +383,10 @@ trait RenderCallbackTrait
      * hero post is not in the (stale) list yet, nothing is dropped — the hero
      * post is not in the feed anyway, so no duplicate can appear.
      *
+     * A hero showing the most-read article ("Meistgelesen") asks to stay in
+     * the feed (ContentOverview::$hero_in_feed): then nothing is dropped,
+     * so "Das Neueste" lists every new article.
+     *
      * @param array $articles Merged, deduped, date-sorted article list.
      *
      * @return array Articles without the hero post.
@@ -393,6 +397,10 @@ trait RenderCallbackTrait
             // Outside a full WP runtime (dev-preview.php): keep the old
             // skip-newest behaviour.
             return array_slice($articles, 1);
+        }
+
+        if (null !== self::$rendered_hero_id && self::$hero_in_feed) {
+            return $articles;
         }
 
         $hero_id = self::$rendered_hero_id ?? 0;

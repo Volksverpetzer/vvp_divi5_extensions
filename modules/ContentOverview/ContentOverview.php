@@ -63,6 +63,23 @@ class ContentOverview implements DependencyInterface
     private static ?int $rendered_hero_id = null;
 
     /**
+     * Whether the feed keeps the hero's post instead of excluding it. Set
+     * when the hero shows the most-read article ("Meistgelesen"): "Das
+     * Neueste" then lists every new article, the hero's included.
+     */
+    private static bool $hero_in_feed = false;
+
+    /**
+     * ID of the post the hero Artikelkarte rendered during this request, or
+     * null if none has (yet). TrendingItems uses it to leave the hero's
+     * post out of its list.
+     */
+    public static function rendered_hero_id(): ?int
+    {
+        return self::$rendered_hero_id;
+    }
+
+    /**
      * Render a single local post as the feed's article card.
      *
      * Public entry point for the other modules showing article cards
@@ -74,10 +91,17 @@ class ContentOverview implements DependencyInterface
      * @param \WP_Post $post             Post to render.
      * @param bool     $hero             Lead-story layout (see render_featured_card()).
      * @param string   $tracking_context Plausible click event context:
-     *                                   "feed", "trending" or "related".
+     *                                   "feed", "trending" or "related"; the
+     *                                   page's hero sends "hero" instead.
      * @param bool     $show_image       Whether the card shows the featured image.
      * @param string   $image_sizes      `sizes` for the image's srcset, matching
      *                                   the caller's grid; '' for the feed's.
+     * @param string   $hero_mode        For a hero card, how it picked its
+     *                                   post: "context" (Loop / page),
+     *                                   "most-read" or "newest-fallback".
+     *                                   Sent with its "Hero Click" event; a
+     *                                   "most-read" hero also stays in the
+     *                                   Inhaltsübersicht feed.
      *
      * @return string Card HTML.
      */
@@ -86,7 +110,8 @@ class ContentOverview implements DependencyInterface
         bool $hero = false,
         string $tracking_context = 'feed',
         bool $show_image = true,
-        string $image_sizes = ''
+        string $image_sizes = '',
+        string $hero_mode = 'context'
     ): string {
         // Only the first hero card of a request is rendered as the hero (a
         // hero-toggled card in a multi-post Loop must not give every card an
@@ -94,6 +119,11 @@ class ContentOverview implements DependencyInterface
         // excludes — see exclude_hero_post().
         if ($hero && null === self::$rendered_hero_id) {
             self::$rendered_hero_id = (int) $post->ID;
+            self::$hero_in_feed     = 'most-read' === $hero_mode;
+            // The hero's clicks are tracked as "Hero Click", not "Feed Click".
+            if ('feed' === $tracking_context) {
+                $tracking_context = 'hero';
+            }
         } else {
             $hero = false;
         }
@@ -103,7 +133,7 @@ class ContentOverview implements DependencyInterface
             unset($rest_post['_embedded']['wp:featuredmedia']);
         }
 
-        return self::render_featured_card($rest_post, $hero, $tracking_context, $image_sizes);
+        return self::render_featured_card($rest_post, $hero, $tracking_context, $image_sizes, $hero_mode);
     }
 
     /**

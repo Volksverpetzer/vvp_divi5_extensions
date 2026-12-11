@@ -16,7 +16,13 @@ export interface ArticleCardProps {
   category?: string;
   category_link?: string;
   source?: "volksverpetzer" | "pruefpunkt";
-  trackingContext?: "feed" | "trending" | "related";
+  trackingContext?: "feed" | "trending" | "related" | "hero";
+  /**
+   * How the hero picked its article, sent with "Hero Click": "most-read",
+   * "newest-fallback" (most-read without ranking data) or "context" (the
+   * Loop's / page's post). Set by PHP only on the hero.
+   */
+  heroMode?: "most-read" | "newest-fallback" | "context";
   /**
    * Open the card (and its category link) in a new tab. Derived from `link`
    * when omitted; PHP passes it explicitly for hydrated cards so server and
@@ -94,6 +100,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   category_link,
   source = "volksverpetzer",
   trackingContext = "feed",
+  heroMode = "context",
   external,
   hero = false,
   image_credit,
@@ -123,7 +130,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   };
 
   const handleClick = () => {
-    if (trackingContext === "trending") {
+    if (trackingContext === "hero") {
+      trackEvent("Hero Click", { mode: heroMode });
+    } else if (trackingContext === "trending") {
       trackEvent("Trending Click");
     } else if (trackingContext === "related") {
       trackEvent("Related Click");

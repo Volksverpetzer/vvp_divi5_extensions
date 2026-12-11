@@ -51,6 +51,7 @@ trait RenderCallbackTrait
         // attrs.<name>.<bp>.value — see PR #105.
         $show_thumb = ($attrs['showThumbnail']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
         $range      = $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days';
+        $max_age    = $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'any';
 
         // "headline" lets editors replace "Trending"; "showHeadline" toggles
         // it. Unlike ContentOverview this defaults to off: existing
@@ -94,23 +95,41 @@ trait RenderCallbackTrait
                         . self::HEADLINE_ICON
                         . '</h2>'
                     : '',
-                self::render_list($range, $show_thumb),
+                self::render_list($range, $max_age, $show_thumb),
             ],
         ]);
     }
+
+    /** Number of cards shown. */
+    private const ITEM_COUNT = 3;
 
     /**
      * The card list, or the empty-state message. Server-rendered cards,
      * hydrated by content-overview-frontend.js like the feed's; mirrors
      * src/components/trending-items/App.tsx.
+     *
+     * Leaves out the post the page's hero Artikelkarte shows (e.g. the
+     * most-read article on the front page), so the list continues with the
+     * next most-read ones. One extra ID is fetched to make up for it. This
+     * needs the hero to render before this module, i.e. to come first in
+     * the page's document order.
      */
-    private static function render_list(string $range, bool $show_thumb): string
+    private static function render_list(string $range, string $max_age, bool $show_thumb): string
     {
-        $cards = '';
-        foreach (self::get_trending_ids(3, $range) as $post_id) {
+        $hero_id = ContentOverview::rendered_hero_id();
+        $cards   = '';
+        $shown   = 0;
+        foreach (self::get_trending_ids(self::ITEM_COUNT + 1, $range, $max_age) as $post_id) {
+            if ($shown >= self::ITEM_COUNT) {
+                break;
+            }
+            if ($post_id === $hero_id) {
+                continue;
+            }
             // Re-checked: a cached post may since have been unpublished.
             $post = get_post($post_id);
             if (ContentOverview::is_card_post($post)) {
+                $shown++;
                 $cards .= '<div class="vvp-ti__item">'
                     . ContentOverview::render_article_card($post, false, 'trending', $show_thumb, self::CARD_IMAGE_SIZES)
                     . '</div>';
@@ -129,18 +148,19 @@ trait RenderCallbackTrait
      *
      * @return list<int>
      */
-    private static function get_trending_ids(int $item_count, string $range): array
+    private static function get_trending_ids(int $item_count, string $range, string $max_age): array
     {
         // Versioned: bump when what's cached here changes, so entries in the
         // old format aren't served until they expire.
-        $cache_key = 'vvp_trending_v4_' . md5("{$item_count}_{$range}");
+        $cache_key = 'vvp_trending_v5_' . md5("{$item_count}_{$range}_{$max_age}");
         $cached    = get_transient($cache_key);
         if (is_array($cached)) {
             return $cached;
         }
 
         $ids = [];
-        foreach (TrendingSource::get_top_post_ids(min($item_count * 5, 100), $range) as $post_id) {
+        $published_after = TrendingSource::published_after($max_age, time());
+        foreach (TrendingSource::get_top_post_ids(min($item_count * 5, 100), $range, $published_after) as $post_id) {
             if (count($ids) >= $item_count) {
                 break;
             }

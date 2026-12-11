@@ -45,25 +45,48 @@ class TrendingSource
     ];
 
     /**
+     * Module "Veröffentlicht innerhalb" option => maximum post age in
+     * seconds; 'any' (or anything unknown) means no limit.
+     */
+    private const MAX_AGES = [
+        'last24hours' => \DAY_IN_SECONDS,
+        'last7days'   => 7 * \DAY_IN_SECONDS,
+        'last30days'  => 30 * \DAY_IN_SECONDS,
+    ];
+
+    /**
+     * Unix timestamp a post must be published at or after for a module's
+     * "Veröffentlicht innerhalb" option, or 0 for no limit.
+     */
+    public static function published_after(string $max_age, int $now): int
+    {
+        return isset(self::MAX_AGES[$max_age]) ? $now - self::MAX_AGES[$max_age] : 0;
+    }
+
+    /**
      * IDs of the most-read published posts in the range, most-read first.
      *
+     * @param int $published_after Only posts published at or after this Unix
+     *                             timestamp (GMT); 0 for no limit. Applied
+     *                             while mapping Plausible's pages, so older
+     *                             posts don't use up the limit.
      * @return list<int>
      */
-    public static function get_top_post_ids(int $limit, string $range): array
+    public static function get_top_post_ids(int $limit, string $range, int $published_after = 0): array
     {
         if ($limit <= 0) {
             return [];
         }
 
-        $ids = self::fetch_plausible_ids($limit, $range);
+        $ids = self::fetch_plausible_ids($limit, $range, $published_after);
 
-        return !empty($ids) ? $ids : self::fetch_wpp_ids($limit, $range);
+        return !empty($ids) ? $ids : self::fetch_wpp_ids($limit, $range, $published_after);
     }
 
     /**
      * @return list<int> [] when Plausible isn't configured or the request fails.
      */
-    private static function fetch_plausible_ids(int $limit, string $range): array
+    private static function fetch_plausible_ids(int $limit, string $range, int $published_after): array
     {
         if (!defined('VVP_PLAUSIBLE_TOKEN') || '' === (string) \VVP_PLAUSIBLE_TOKEN) {
             return [];
@@ -95,7 +118,7 @@ class TrendingSource
 
         $data = json_decode((string) wp_remote_retrieve_body($response), true);
 
-        return self::map_paths_to_post_ids(self::extract_paths($data), $limit);
+        return self::map_paths_to_post_ids(self::extract_paths($data), $limit, $published_after);
     }
 
     /**
@@ -145,13 +168,13 @@ class TrendingSource
 
     /**
      * Resolves paths to published post IDs, keeping order, dropping
-     * duplicates (e.g. a post reached via two URLs) and anything that isn't a
-     * published post.
+     * duplicates (e.g. a post reached via two URLs), anything that isn't a
+     * published post and posts published before $published_after.
      *
      * @param list<string> $paths
      * @return list<int>
      */
-    public static function map_paths_to_post_ids(array $paths, int $limit): array
+    public static function map_paths_to_post_ids(array $paths, int $limit, int $published_after = 0): array
     {
         $ids = [];
         foreach ($paths as $path) {
@@ -165,7 +188,8 @@ class TrendingSource
             }
 
             $post = get_post($post_id);
-            if ($post && 'post' === $post->post_type && 'publish' === $post->post_status) {
+            if ($post && 'post' === $post->post_type && 'publish' === $post->post_status
+                && self::is_recent_enough($post, $published_after)) {
                 $ids[] = $post_id;
             }
         }
@@ -174,22 +198,62 @@ class TrendingSource
     }
 
     /**
+     * Whether a post was published at or after $published_after (0 = always).
+     */
+    public static function is_recent_enough(\WP_Post $post, int $published_after): bool
+    {
+        if ($published_after <= 0) {
+            return true;
+        }
+
+        $published = strtotime($post->post_date_gmt . ' UTC');
+
+        return false !== $published && $published >= $published_after;
+    }
+
+    /**
      * Fallback: top post IDs via WordPress Popular Posts. [] when WPP is not active.
+     *
+     * With a publish-date limit, older posts are dropped here, so WPP is
+     * asked for as many entries as Plausible returns (PAGE_LIMIT) rather than
+     * just $limit. Like the Plausible path, this is a bounded scan: if more
+     * than PAGE_LIMIT older posts outrank every recent one, the result is
+     * short (the most-read hero then falls back to the newest article). An
+     * accepted trade-off -- one cached query an hour instead of paging
+     * through WPP's whole ranking.
      *
      * @return list<int>
      */
-    private static function fetch_wpp_ids(int $limit, string $range): array
+    private static function fetch_wpp_ids(int $limit, string $range, int $published_after): array
     {
         if (!function_exists('wpp_get_ids')) {
             return [];
         }
 
         $ids = wpp_get_ids([
-            'limit'     => $limit,
+            'limit'     => $published_after > 0 ? self::PAGE_LIMIT : $limit,
             'range'     => $range,
             'post_type' => 'post',
         ]);
+        if (!is_array($ids)) {
+            return [];
+        }
+        $ids = array_map('intval', $ids);
+        if ($published_after <= 0) {
+            return $ids;
+        }
 
-        return is_array($ids) ? array_map('intval', $ids) : [];
+        $result = [];
+        foreach ($ids as $post_id) {
+            if (count($result) >= $limit) {
+                break;
+            }
+            $post = get_post($post_id);
+            if ($post instanceof \WP_Post && self::is_recent_enough($post, $published_after)) {
+                $result[] = $post_id;
+            }
+        }
+
+        return $result;
     }
 }

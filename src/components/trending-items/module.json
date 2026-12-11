@@ -85,6 +85,46 @@
         }
       }
     },
+    "maxAge": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 15,
+            "render": true,
+            "attrName": "maxAge.innerContent",
+            "label": "Veröffentlicht innerhalb",
+            "description": "Nur Artikel, die in diesem Zeitraum veröffentlicht wurden. Für die Startseite denselben Wert wie bei der Aufmacher-Karte wählen.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/select",
+              "type": "field",
+              "props": {
+                "options": {
+                  "any": {
+                    "label": "Beliebig"
+                  },
+                  "last24hours": {
+                    "label": "Letzte 24 Stunden"
+                  },
+                  "last7days": {
+                    "label": "Letzte 7 Tage"
+                  },
+                  "last30days": {
+                    "label": "Letzte 30 Tage"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "showThumbnail": {
       "type": "object",
       "settings": {

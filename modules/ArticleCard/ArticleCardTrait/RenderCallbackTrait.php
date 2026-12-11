@@ -17,9 +17,17 @@ use ET\Builder\FrontEnd\BlockParser\BlockParserStore;
 use ET\Builder\Packages\Module\Options\Element\ElementComponents;
 use VVP\Divi5\ArticleCard\ArticleCard;
 use VVP\Divi5\ContentOverview\ContentOverview;
+use VVP\Divi5\Trending\TrendingSource;
 
 trait RenderCallbackTrait
 {
+    /**
+     * TTL for an empty most-read result (Plausible and WPP both unavailable,
+     * or no post qualifies), so the card retries soon instead of showing the
+     * newest-post fallback for a full hour. Same as TrendingItems.
+     */
+    private const EMPTY_RESULT_CACHE_TTL = 5 * \MINUTE_IN_SECONDS;
+
     /**
      * @param array          $attrs
      * @param string         $content
@@ -31,14 +39,29 @@ trait RenderCallbackTrait
     {
         $parent = BlockParserStore::get_parent($block->parsed_block['id'], $block->parsed_block['storeInstance']);
 
-        $post = self::get_post_for_context($attrs, $block, $parent);
+        // Fields declared with attrName "<name>.innerContent" in module.json
+        // are stored under attrs.<name>.innerContent.<bp>.value — see PR #105.
+        $hero   = ($attrs['hero']['innerContent']['desktop']['value'] ?? 'off') === 'on';
+        $source = $attrs['source']['innerContent']['desktop']['value'] ?? 'context';
+
+        // How the post was picked: tracked with the hero's clicks, and only a
+        // card that really shows the most-read article stays in the
+        // Inhaltsübersicht feed -- the newest-post fallback is excluded there
+        // like any other hero, so it doesn't show twice at the top.
+        $hero_mode = 'context';
+        if ('mostRead' === $source) {
+            $post = self::get_most_read_post(
+                $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days',
+                $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'last7days'
+            );
+            $hero_mode = null !== $post ? 'most-read' : 'newest-fallback';
+            $post    ??= self::get_newest_post();
+        } else {
+            $post = self::get_post_for_context($attrs, $block, $parent);
+        }
         if (!$post) {
             return '';
         }
-
-        // Fields declared with attrName "<name>.innerContent" in module.json
-        // are stored under attrs.<name>.innerContent.<bp>.value — see PR #105.
-        $hero = ($attrs['hero']['innerContent']['desktop']['value'] ?? 'off') === 'on';
 
         $parent_attrs = $parent->attrs ?? [];
 
@@ -63,9 +86,56 @@ trait RenderCallbackTrait
                     'orderIndex'    => $block->parsed_block['orderIndex'],
                     'storeInstance' => $block->parsed_block['storeInstance'],
                 ]),
-                ContentOverview::render_article_card($post, $hero),
+                ContentOverview::render_article_card($post, $hero, 'feed', true, '', $hero_mode),
             ],
         ]);
+    }
+
+    /**
+     * The most-read article ("Beitrag": "Meistgelesen"), or null when there
+     * is none. Only the ID is cached (1h, like TrendingItems); the card is
+     * rendered fresh, and the post is re-checked since it may have been
+     * unpublished since.
+     *
+     * @param string $range   Ranking window ("Zeitraum").
+     * @param string $max_age Publish-date limit ("Veröffentlicht innerhalb").
+     */
+    private static function get_most_read_post(string $range, string $max_age): ?\WP_Post
+    {
+        $cache_key = 'vvp_ac_most_read_v1_' . md5("{$range}_{$max_age}");
+        $cached    = get_transient($cache_key);
+
+        if (false === $cached) {
+            $cached = 0;
+            $ids    = TrendingSource::get_top_post_ids(5, $range, TrendingSource::published_after($max_age, time()));
+            foreach ($ids as $post_id) {
+                if (ContentOverview::is_card_post(get_post($post_id))) {
+                    $cached = $post_id;
+                    break;
+                }
+            }
+            set_transient($cache_key, $cached, $cached > 0 ? HOUR_IN_SECONDS : self::EMPTY_RESULT_CACHE_TTL);
+        }
+
+        $post = (int) $cached > 0 ? get_post((int) $cached) : null;
+
+        return ContentOverview::is_card_post($post) ? $post : null;
+    }
+
+    /**
+     * The newest published article: the most-read card's fallback, so the
+     * front page never loses its lead story when no ranking is available.
+     */
+    private static function get_newest_post(): ?\WP_Post
+    {
+        $posts = get_posts([
+            'numberposts'   => 1,
+            'post_type'     => 'post',
+            'post_status'   => 'publish',
+            'no_found_rows' => true,
+        ]);
+
+        return !empty($posts) && ContentOverview::is_card_post($posts[0]) ? $posts[0] : null;
     }
 
     /**

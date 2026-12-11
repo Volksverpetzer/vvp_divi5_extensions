@@ -425,3 +425,54 @@ describe("ArticleCard image credit badge", () => {
     unsafe.cleanup();
   });
 });
+
+describe("ArticleCard click tracking", () => {
+  const clickCard = (
+    props: Partial<React.ComponentProps<typeof ArticleCard>>,
+  ) => {
+    const plausible = vi.fn();
+    window.plausible = plausible;
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => {
+      root.render(
+        <ArticleCard
+          title="Titel"
+          link="/article/"
+          date="01.10.2026"
+          {...props}
+        />,
+      );
+    });
+    const link = container.querySelector("a")!;
+    // Keep happy-dom from navigating.
+    link.addEventListener("click", (e) => e.preventDefault());
+    act(() => {
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    act(() => root.unmount());
+    container.remove();
+    delete window.plausible;
+    return plausible.mock.calls.map(([event, options]) => [
+      event,
+      options?.props,
+    ]);
+  };
+
+  it("sends Feed Click for feed cards", () => {
+    expect(clickCard({})).toEqual([["Feed Click", { source: "website" }]]);
+  });
+
+  it("sends Hero Click with the hero's mode", () => {
+    expect(
+      clickCard({ hero: true, trackingContext: "hero", heroMode: "most-read" }),
+    ).toEqual([["Hero Click", { mode: "most-read", source: "website" }]]);
+  });
+
+  it("defaults the hero's mode to context", () => {
+    expect(clickCard({ hero: true, trackingContext: "hero" })).toEqual([
+      ["Hero Click", { mode: "context", source: "website" }],
+    ]);
+  });
+});
