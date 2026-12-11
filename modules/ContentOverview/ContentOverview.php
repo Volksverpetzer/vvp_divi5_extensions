@@ -63,6 +63,23 @@ class ContentOverview implements DependencyInterface
     private static ?int $rendered_hero_id = null;
 
     /**
+     * Whether the feed keeps the hero's post instead of excluding it. Set
+     * when the hero shows the most-read article ("Meistgelesen"): "Das
+     * Neueste" then lists every new article, the hero's included.
+     */
+    private static bool $hero_in_feed = false;
+
+    /**
+     * ID of the post the hero Artikelkarte rendered during this request, or
+     * null if none has (yet). TrendingItems uses it to leave the hero's
+     * post out of its list.
+     */
+    public static function rendered_hero_id(): ?int
+    {
+        return self::$rendered_hero_id;
+    }
+
+    /**
      * Render a single local post as the feed's article card.
      *
      * Public entry point for the other modules showing article cards
@@ -78,6 +95,9 @@ class ContentOverview implements DependencyInterface
      * @param bool     $show_image       Whether the card shows the featured image.
      * @param string   $image_sizes      `sizes` for the image's srcset, matching
      *                                   the caller's grid; '' for the feed's.
+     * @param bool     $hero_in_feed     For a hero card: keep its post in the
+     *                                   Inhaltsübersicht feed instead of
+     *                                   excluding it there.
      *
      * @return string Card HTML.
      */
@@ -86,7 +106,8 @@ class ContentOverview implements DependencyInterface
         bool $hero = false,
         string $tracking_context = 'feed',
         bool $show_image = true,
-        string $image_sizes = ''
+        string $image_sizes = '',
+        bool $hero_in_feed = false
     ): string {
         // Only the first hero card of a request is rendered as the hero (a
         // hero-toggled card in a multi-post Loop must not give every card an
@@ -94,6 +115,7 @@ class ContentOverview implements DependencyInterface
         // excludes — see exclude_hero_post().
         if ($hero && null === self::$rendered_hero_id) {
             self::$rendered_hero_id = (int) $post->ID;
+            self::$hero_in_feed     = $hero_in_feed;
         } else {
             $hero = false;
         }

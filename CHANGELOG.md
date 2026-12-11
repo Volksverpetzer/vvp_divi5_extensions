@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Artikelkarte: „Beitrag“ setting. „Meistgelesen“ shows the most-read article (Plausible, WordPress Popular Posts as fallback) instead of the Loop's or page's post, with „Zeitraum“ (how long views are counted, default 7 days) and „Veröffentlicht innerhalb“ (only articles published in the last 24 hours, 7 or 30 days, or any; default 7 days). Without ranking data it shows the newest article. For the front page: the hero shows the most-read article of the week, and the Inhaltsübersicht feed („Das Neueste“) then keeps that article instead of excluding it.
+- Trending Beiträge: „Veröffentlicht innerhalb“ setting (default „Beliebig“), and the module leaves out the article the page's hero card shows, continuing with the next most-read ones.
+
 ### Changed
 
 - Link teilen: more settings. „Überschrift (optional)“ (formerly „Titel“): left empty, no heading is shown (it used to fall back to „Teile die Aktion!“; new modules still start with that text). „Button-Text (optional)“: the copy button's label, default „Link kopieren“; a label ending in „kopieren“ keeps its first words and only that word turns into „kopiert!“ after a click, any other label crossfades into „Kopiert!“. „Link anzeigen“ (default on; off hides the link shown as text, the buttons and QR code still use it), „QR-Code anzeigen“ (default on) and „Hintergrundbox anzeigen“ (default on; off removes the box's background colour, padding and rounded corners). The „QR-Beschriftung“ setting is gone; the label is always „Scan mit dem Handy“.
