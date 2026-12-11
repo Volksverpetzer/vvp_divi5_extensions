@@ -16,6 +16,7 @@ use ET\Builder\Packages\Module\Module;
 use ET\Builder\Framework\Utility\HTMLUtility;
 use ET\Builder\FrontEnd\BlockParser\BlockParserStore;
 use ET\Builder\Packages\Module\Options\Element\ElementComponents;
+use VVP\Divi5\ContentOverview\ContentOverview;
 use VVP\Divi5\Trending\TrendingSource;
 use VVP\Divi5\TrendingList\TrendingList;
 
@@ -31,13 +32,26 @@ trait RenderCallbackTrait
      */
     private const EMPTY_RESULT_CACHE_TTL = 5 * \MINUTE_IN_SECONDS;
 
+    /** Number of articles shown. */
+    private const ITEM_COUNT = 3;
+
     public static function render_callback($attrs, $content, $block, $elements)
     {
         // "range" is declared with attrName "range.innerContent" in
         // module.json, so it's stored under attrs.range.innerContent.<bp>.value,
         // not attrs.range.<bp>.value — see PR #105.
-        $range = $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days';
-        $items = self::get_trending_items(3, $range);
+        $range   = $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days';
+        $max_age = $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'any';
+        $items   = self::without_hero(self::get_trending_items(self::ITEM_COUNT + 1, $range, $max_age));
+
+        // "headline" replaces "Trending", "showHeadline" toggles it. Off
+        // unless set, like TrendingItems: existing instances sit under a
+        // separate Divi text module, which must not get a second heading.
+        $headline_text = trim($attrs['headline']['innerContent']['desktop']['value'] ?? '');
+        $show_headline = ($attrs['showHeadline']['innerContent']['desktop']['value'] ?? 'off') === 'on';
+        if ('' === $headline_text) {
+            $headline_text = 'Trending';
+        }
 
         $parent       = BlockParserStore::get_parent($block->parsed_block['id'], $block->parsed_block['storeInstance']);
         $parent_attrs = $parent->attrs ?? [];
@@ -63,6 +77,14 @@ trait RenderCallbackTrait
                     'orderIndex'    => $block->parsed_block['orderIndex'],
                     'storeInstance' => $block->parsed_block['storeInstance'],
                 ]),
+                $show_headline
+                    ? HTMLUtility::render([
+                        'tag'               => 'h2',
+                        'attributes'        => ['class' => 'vvp-tl__section-title'],
+                        'childrenSanitizer' => 'esc_html',
+                        'children'          => $headline_text,
+                    ])
+                    : '',
                 HTMLUtility::render([
                     'tag'               => 'div',
                     'attributes'        => [
@@ -77,9 +99,37 @@ trait RenderCallbackTrait
     }
 
     /**
+     * The first ITEM_COUNT items without the post the page's hero
+     * Artikelkarte shows (e.g. the most-read article on the front page), so
+     * the list continues with the next most-read ones. Needs the hero to
+     * render first, i.e. to come before this module in document order. The
+     * cached `id` is dropped here, so it isn't sent to the browser.
+     *
+     * @param list<array{id:int,title:string,link:string,date:string,authors:list<string>}> $items
      * @return list<array{title:string,link:string,date:string,authors:list<string>}>
      */
-    private static function get_trending_items(int $item_count, string $range): array
+    private static function without_hero(array $items): array
+    {
+        $hero_id = ContentOverview::rendered_hero_id();
+        $result  = [];
+        foreach ($items as $item) {
+            if (count($result) >= self::ITEM_COUNT) {
+                break;
+            }
+            if (null !== $hero_id && (int) ($item['id'] ?? 0) === $hero_id) {
+                continue;
+            }
+            unset($item['id']);
+            $result[] = $item;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return list<array{id:int,title:string,link:string,date:string,authors:list<string>}>
+     */
+    private static function get_trending_items(int $item_count, string $range, string $max_age): array
     {
         // Bump this prefix whenever the cached item shape OR the author
         // lookup logic changes -- v3 fixes get_authors_for_post() calling a
@@ -87,13 +137,19 @@ trait RenderCallbackTrait
         // hold co-authored posts' data with only the single fallback author
         // baked in and must not be served after this fix (up to 1h TTL).
         // v4: ranking source switched from WPP to Plausible (TrendingSource).
-        $cache_key = 'vvp_tl_v4_' . md5("{$item_count}_{$range}");
+        // v5: items carry the post `id` (to skip the hero) and the key the
+        // publish-date limit.
+        $cache_key = 'vvp_tl_v5_' . md5("{$item_count}_{$range}_{$max_age}");
         $cached    = get_transient($cache_key);
         if ($cached !== false) {
             return $cached;
         }
 
-        $ids   = TrendingSource::get_top_post_ids(min($item_count * 5, 100), $range);
+        $ids   = TrendingSource::get_top_post_ids(
+            min($item_count * 5, 100),
+            $range,
+            TrendingSource::published_after($max_age, time())
+        );
         $items = [];
 
         foreach ($ids as $post_id) {
@@ -112,7 +168,7 @@ trait RenderCallbackTrait
     }
 
     /**
-     * @return array{title:string,link:string,date:string,authors:list<string>}|null
+     * @return array{id:int,title:string,link:string,date:string,authors:list<string>}|null
      */
     private static function build_post_data(int $post_id): ?array
     {
@@ -122,6 +178,7 @@ trait RenderCallbackTrait
         }
 
         return [
+            'id'      => $post_id,
             'title'   => html_entity_decode((string) get_the_title($post_id), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'link'    => (string) get_permalink($post_id),
             'date'    => get_the_date('j. F Y', $post_id),

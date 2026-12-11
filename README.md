@@ -104,6 +104,10 @@ Renders a compact numbered list of trending article titles and authors within a 
 **Settings (DIVI):**
 
 - Zeitraum (`range`): time window for trending data (e.g. `last7days`)
+- Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
+- Überschrift (`headline`, default „Trending“) and Überschrift anzeigen (`showHeadline`; off unless set, on in new modules): an `<h2>` above the list, styled like the front page's former Divi text heading (14px, semibold, uppercase, `#737373`)
+
+Like Trending Beiträge, it leaves out the post the page's hero Artikelkarte rendered (`ContentOverview::rendered_hero_id()`); the hero has to come first in document order.
 
 **Architecture:**
 
