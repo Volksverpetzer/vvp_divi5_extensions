@@ -350,7 +350,7 @@ namespace VVP\Divi5\ContentOverview {
         }
 
         // No hero Artikelkarte in the preview, so TrendingItems excludes nothing.
-        public static function rendered_hero_id(): ?int
+        public static function most_read_hero_id(): ?int
         {
             return null;
         }

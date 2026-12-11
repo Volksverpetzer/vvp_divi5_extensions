@@ -99,9 +99,10 @@ trait RenderCallbackTrait
     }
 
     /**
-     * The first ITEM_COUNT items without the post the page's hero
-     * Artikelkarte shows (e.g. the most-read article on the front page), so
-     * the list continues with the next most-read ones. Needs the hero to
+     * The first ITEM_COUNT items, without the post the page's hero
+     * Artikelkarte shows when that card is set to "Meistgelesen"
+     * (ContentOverview::most_read_hero_id()), so the list continues with the
+     * next most-read ones. Needs the hero to
      * render first, i.e. to come before this module in document order. The
      * cached `id` is dropped here, so it isn't sent to the browser.
      *
@@ -110,7 +111,7 @@ trait RenderCallbackTrait
      */
     private static function without_hero(array $items): array
     {
-        $hero_id = ContentOverview::rendered_hero_id();
+        $hero_id = ContentOverview::most_read_hero_id();
         $result  = [];
         foreach ($items as $item) {
             if (count($result) >= self::ITEM_COUNT) {

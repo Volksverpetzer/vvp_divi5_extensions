@@ -70,13 +70,21 @@ class ContentOverview implements DependencyInterface
     private static bool $hero_in_feed = false;
 
     /**
-     * ID of the post the hero Artikelkarte rendered during this request, or
-     * null if none has (yet). TrendingItems uses it to leave the hero's
-     * post out of its list.
+     * Whether the hero Artikelkarte is set to "Meistgelesen" (Beitrag),
+     * including its newest-article fallback.
      */
-    public static function rendered_hero_id(): ?int
+    private static bool $hero_is_most_read = false;
+
+    /**
+     * ID of the post the hero Artikelkarte rendered during this request, but
+     * only if the card is set to "Meistgelesen"; null otherwise, or if no
+     * hero has rendered (yet). TrendingItems and TrendingList leave this
+     * post out, so they continue after the hero's most-read article. A hero
+     * showing the Loop's or page's post doesn't affect them.
+     */
+    public static function most_read_hero_id(): ?int
     {
-        return self::$rendered_hero_id;
+        return self::$hero_is_most_read ? self::$rendered_hero_id : null;
     }
 
     /**
@@ -118,8 +126,9 @@ class ContentOverview implements DependencyInterface
         // eager, high-priority image), and its post is what the feed then
         // excludes — see exclude_hero_post().
         if ($hero && null === self::$rendered_hero_id) {
-            self::$rendered_hero_id = (int) $post->ID;
-            self::$hero_in_feed     = 'most-read' === $hero_mode;
+            self::$rendered_hero_id  = (int) $post->ID;
+            self::$hero_in_feed      = 'most-read' === $hero_mode;
+            self::$hero_is_most_read = 'context' !== $hero_mode;
             // The hero's clicks are tracked as "Hero Click", not "Feed Click".
             if ('feed' === $tracking_context) {
                 $tracking_context = 'hero';

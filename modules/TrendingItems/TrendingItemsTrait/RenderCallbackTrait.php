@@ -108,15 +108,16 @@ trait RenderCallbackTrait
      * hydrated by content-overview-frontend.js like the feed's; mirrors
      * src/components/trending-items/App.tsx.
      *
-     * Leaves out the post the page's hero Artikelkarte shows (e.g. the
-     * most-read article on the front page), so the list continues with the
-     * next most-read ones. One extra ID is fetched to make up for it. This
+     * When the page's hero Artikelkarte is set to "Meistgelesen", leaves out
+     * the post it shows, so the list continues with the next most-read ones
+     * (ContentOverview::most_read_hero_id()). One extra ID is fetched to
+     * make up for it. This
      * needs the hero to render before this module, i.e. to come first in
      * the page's document order.
      */
     private static function render_list(string $range, string $max_age, bool $show_thumb): string
     {
-        $hero_id = ContentOverview::rendered_hero_id();
+        $hero_id = ContentOverview::most_read_hero_id();
         $cards   = '';
         $shown   = 0;
         foreach (self::get_trending_ids(self::ITEM_COUNT + 1, $range, $max_age) as $post_id) {

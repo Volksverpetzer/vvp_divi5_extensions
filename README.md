@@ -90,7 +90,7 @@ Renders a card grid of the most-read articles within a configurable time range, 
 - Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
 - Vorschaubild anzeigen (`showThumbnail`): toggle thumbnail display
 
-Leaves out the post the page's hero Artikelkarte rendered (`ContentOverview::rendered_hero_id()`), so on the front page it continues with the next most-read articles after a most-read hero. This needs the hero to come before the module in the page's document order.
+When the page's hero Artikelkarte is set to „Meistgelesen“, leaves out the post it shows (`ContentOverview::most_read_hero_id()`), so the list continues with the next most-read articles. A hero showing the Loop's or page's post doesn't affect it. This needs the hero to come before the module in the page's document order.
 
 **Architecture:**
 
@@ -107,7 +107,7 @@ Renders a compact numbered list of trending article titles and authors within a 
 - Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
 - Überschrift (`headline`, default „Trending“) and Überschrift anzeigen (`showHeadline`; off unless set, on in new modules): an `<h2>` above the list, styled like the front page's former Divi text heading (14px, semibold, uppercase, `#737373`)
 
-Like Trending Beiträge, it leaves out the post the page's hero Artikelkarte rendered (`ContentOverview::rendered_hero_id()`); the hero has to come first in document order.
+Like Trending Beiträge, it leaves out the post of a hero Artikelkarte set to „Meistgelesen“ (`ContentOverview::most_read_hero_id()`); the hero has to come first in document order.
 
 **Architecture:**
 
