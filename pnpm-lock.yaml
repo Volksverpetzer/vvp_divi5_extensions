@@ -214,8 +214,8 @@ importers:
         specifier: ^1.0.16
         version: 1.0.16
       '@divi/types':
-        specifier: ^1.0.14
-        version: 1.0.14
+        specifier: ^1.0.15
+        version: 1.0.15
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0)
@@ -674,8 +674,8 @@ packages:
   '@divi/types-external@1.0.2':
     resolution: {integrity: sha512-ukS/Uud+1kQXpX69phIDbxupYpy8+/VGBRpHJ+LXQGMh+/uO3Qhc84ZFxm8KGzCTKH12Q/9PoaPm74uNpUNu7A==}
 
-  '@divi/types@1.0.14':
-    resolution: {integrity: sha512-MDcMdCPVPhFDfiMnAXnDURT/aP21HaNyXkoK8klXqIBHJ3qxn7lp7edJQmojACEvlRmbEdrGdHRLnYd6eLlNYQ==}
+  '@divi/types@1.0.15':
+    resolution: {integrity: sha512-4uDNTPBBiPJqOWZwtpMEQQXhN9WPL2UJHOLr4PFPewlU9YzCK1BEim9pVQ9fpT+e/FClTU9mPCZvNOutkxcSvQ==}
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
@@ -3677,19 +3677,19 @@ snapshots:
 
   '@divi/context-library@1.0.4':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       react: 18.2.0
 
   '@divi/conversion@1.0.4(react@18.2.0)':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@wordpress/blocks': 12.19.13(react@18.2.0)
     transitivePeerDependencies:
       - react
 
   '@divi/data@1.0.3':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@wordpress/data': 9.20.0(react@18.2.0)
       react: 18.2.0
 
@@ -3705,7 +3705,7 @@ snapshots:
       '@divi/module-utils': 1.0.15
       '@divi/script-library': 1.0.13
       '@divi/style-library': 1.0.11
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@divi/types-external': 1.0.2
       '@types/codemirror': 5.60.18
       '@types/css-tree': 2.3.11
@@ -3724,7 +3724,7 @@ snapshots:
 
   '@divi/icon-library@1.0.3':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       react: 18.2.0
       zod: 4.6.7
 
@@ -3732,7 +3732,7 @@ snapshots:
     dependencies:
       '@divi/draggable': 1.0.1
       '@divi/hooks': 1.0.1
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
 
@@ -3741,7 +3741,7 @@ snapshots:
       '@divi/module': 1.0.15
       '@divi/module-utils': 1.0.15
       '@divi/style-library': 1.0.11
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@divi/types-external': 1.0.2
       '@types/seamless-immutable': 7.1.19
       '@wordpress/blocks': 12.19.13(react@18.2.0)
@@ -3753,7 +3753,7 @@ snapshots:
   '@divi/module-utils@1.0.15':
     dependencies:
       '@divi/data': 1.0.3
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@divi/types-external': 1.0.2
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
@@ -3769,7 +3769,7 @@ snapshots:
       '@divi/right-click-options': 1.0.10
       '@divi/script-library': 1.0.13
       '@divi/style-library': 1.0.11
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@divi/types-external': 1.0.2
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
@@ -3777,23 +3777,23 @@ snapshots:
   '@divi/right-click-options@1.0.10':
     dependencies:
       '@divi/module-utils': 1.0.15
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
 
   '@divi/script-library@1.0.13':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       react: 18.2.0
 
   '@divi/style-library@1.0.11':
     dependencies:
       '@divi/module': 1.0.15
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
 
   '@divi/types-external@1.0.2': {}
 
-  '@divi/types@1.0.14':
+  '@divi/types@1.0.15':
     dependencies:
       '@wordpress/blocks': 12.19.13(react@18.2.0)
       react: 18.2.0
