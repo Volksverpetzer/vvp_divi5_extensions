@@ -63,6 +63,64 @@ class TrendingSource
         return isset(self::MAX_AGES[$max_age]) ? $now - self::MAX_AGES[$max_age] : 0;
     }
 
+    /** Length of the shared, cached ranking (get_ranking()). */
+    private const RANKING_SIZE = 10;
+
+    /**
+     * TTL for an empty ranking (Plausible and WPP both unavailable, or no
+     * post qualifies), so it's retried soon instead of after a full hour.
+     */
+    private const EMPTY_RANKING_TTL = 5 * \MINUTE_IN_SECONDS;
+
+    /**
+     * The most-read articles for a Zeitraum / Veröffentlicht innerhalb pair,
+     * most-read first, cached for an hour (5 minutes when empty).
+     *
+     * Shared by the most-read Artikelkarte, TrendingItems and TrendingList:
+     * with the same settings they read the same cached list, so the hero's
+     * article is always the one the Trending modules' "Ersten Artikel
+     * überspringen" leaves out. Separate caches could disagree for up to an
+     * hour and show the hero twice or skip an article.
+     *
+     * Only IDs are cached. Callers re-check each post (it may have been
+     * unpublished since), and skip unpublished ones the same way, so they
+     * stay in step.
+     *
+     * @param string $range   Ranking window ("Zeitraum").
+     * @param string $max_age Publish-date limit ("Veröffentlicht innerhalb").
+     * @return list<int>
+     */
+    public static function get_ranking(string $range, string $max_age): array
+    {
+        // Versioned: bump when what's cached here changes.
+        $cache_key = 'vvp_ranking_v1_' . md5("{$range}_{$max_age}");
+        $cached    = get_transient($cache_key);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $ids        = [];
+        $candidates = self::get_top_post_ids(
+            self::RANKING_SIZE * 5,
+            $range,
+            self::published_after($max_age, time())
+        );
+        foreach ($candidates as $post_id) {
+            if (count($ids) >= self::RANKING_SIZE) {
+                break;
+            }
+            // Articles only: WPP's fallback doesn't check type and status.
+            $post = get_post($post_id);
+            if (is_object($post) && 'post' === $post->post_type && 'publish' === $post->post_status) {
+                $ids[] = (int) $post_id;
+            }
+        }
+
+        set_transient($cache_key, $ids, empty($ids) ? self::EMPTY_RANKING_TTL : \HOUR_IN_SECONDS);
+
+        return $ids;
+    }
+
     /**
      * IDs of the most-read published posts in the range, most-read first.
      *

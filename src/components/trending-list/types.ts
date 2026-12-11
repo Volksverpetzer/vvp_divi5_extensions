@@ -4,6 +4,7 @@ export interface TrendingListAttrs {
   module: object;
   range: object;
   maxAge?: object;
+  skipFirst?: object;
   headline?: object;
   showHeadline?: object;
 }
