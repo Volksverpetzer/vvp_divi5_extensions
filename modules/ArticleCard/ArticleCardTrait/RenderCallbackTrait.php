@@ -44,17 +44,18 @@ trait RenderCallbackTrait
         $hero   = ($attrs['hero']['innerContent']['desktop']['value'] ?? 'off') === 'on';
         $source = $attrs['source']['innerContent']['desktop']['value'] ?? 'context';
 
-        // Only a card that really shows the most-read article stays in the
-        // Inhaltsübersicht feed; the newest-post fallback is excluded there
+        // How the post was picked: tracked with the hero's clicks, and only a
+        // card that really shows the most-read article stays in the
+        // Inhaltsübersicht feed -- the newest-post fallback is excluded there
         // like any other hero, so it doesn't show twice at the top.
-        $hero_in_feed = false;
+        $hero_mode = 'context';
         if ('mostRead' === $source) {
             $post = self::get_most_read_post(
                 $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days',
                 $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'last7days'
             );
-            $hero_in_feed = null !== $post;
-            $post       ??= self::get_newest_post();
+            $hero_mode = null !== $post ? 'most-read' : 'newest-fallback';
+            $post    ??= self::get_newest_post();
         } else {
             $post = self::get_post_for_context($attrs, $block, $parent);
         }
@@ -85,7 +86,7 @@ trait RenderCallbackTrait
                     'orderIndex'    => $block->parsed_block['orderIndex'],
                     'storeInstance' => $block->parsed_block['storeInstance'],
                 ]),
-                ContentOverview::render_article_card($post, $hero, 'feed', true, '', $hero_in_feed),
+                ContentOverview::render_article_card($post, $hero, 'feed', true, '', $hero_mode),
             ],
         ]);
     }

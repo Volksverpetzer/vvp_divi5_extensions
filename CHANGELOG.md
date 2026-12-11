@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Artikelkarte: „Beitrag“ setting. „Meistgelesen“ shows the most-read article (Plausible, WordPress Popular Posts as fallback) instead of the Loop's or page's post, with „Zeitraum“ (how long views are counted, default 7 days) and „Veröffentlicht innerhalb“ (only articles published in the last 24 hours, 7 or 30 days, or any; default 7 days). Without ranking data it shows the newest article. For the front page: the hero shows the most-read article of the week, and the Inhaltsübersicht feed („Das Neueste“) then keeps that article instead of excluding it.
+- Clicks on the hero Artikelkarte are tracked in Plausible as „Hero Click“ instead of „Feed Click“, with a `mode` property: `most-read`, `newest-fallback` (most-read without ranking data) or `context` (the Loop's or page's post). „Feed Click“ now counts only the feed's cards.
 - Trending Beiträge: „Veröffentlicht innerhalb“ setting (default „Beliebig“), and the module leaves out the article the page's hero card shows, continuing with the next most-read ones.
 
 ### Changed

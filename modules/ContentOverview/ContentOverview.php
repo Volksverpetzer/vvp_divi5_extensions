@@ -91,13 +91,17 @@ class ContentOverview implements DependencyInterface
      * @param \WP_Post $post             Post to render.
      * @param bool     $hero             Lead-story layout (see render_featured_card()).
      * @param string   $tracking_context Plausible click event context:
-     *                                   "feed", "trending" or "related".
+     *                                   "feed", "trending" or "related"; the
+     *                                   page's hero sends "hero" instead.
      * @param bool     $show_image       Whether the card shows the featured image.
      * @param string   $image_sizes      `sizes` for the image's srcset, matching
      *                                   the caller's grid; '' for the feed's.
-     * @param bool     $hero_in_feed     For a hero card: keep its post in the
-     *                                   Inhaltsübersicht feed instead of
-     *                                   excluding it there.
+     * @param string   $hero_mode        For a hero card, how it picked its
+     *                                   post: "context" (Loop / page),
+     *                                   "most-read" or "newest-fallback".
+     *                                   Sent with its "Hero Click" event; a
+     *                                   "most-read" hero also stays in the
+     *                                   Inhaltsübersicht feed.
      *
      * @return string Card HTML.
      */
@@ -107,7 +111,7 @@ class ContentOverview implements DependencyInterface
         string $tracking_context = 'feed',
         bool $show_image = true,
         string $image_sizes = '',
-        bool $hero_in_feed = false
+        string $hero_mode = 'context'
     ): string {
         // Only the first hero card of a request is rendered as the hero (a
         // hero-toggled card in a multi-post Loop must not give every card an
@@ -115,7 +119,11 @@ class ContentOverview implements DependencyInterface
         // excludes — see exclude_hero_post().
         if ($hero && null === self::$rendered_hero_id) {
             self::$rendered_hero_id = (int) $post->ID;
-            self::$hero_in_feed     = $hero_in_feed;
+            self::$hero_in_feed     = 'most-read' === $hero_mode;
+            // The hero's clicks are tracked as "Hero Click", not "Feed Click".
+            if ('feed' === $tracking_context) {
+                $tracking_context = 'hero';
+            }
         } else {
             $hero = false;
         }
@@ -125,7 +133,7 @@ class ContentOverview implements DependencyInterface
             unset($rest_post['_embedded']['wp:featuredmedia']);
         }
 
-        return self::render_featured_card($rest_post, $hero, $tracking_context, $image_sizes);
+        return self::render_featured_card($rest_post, $hero, $tracking_context, $image_sizes, $hero_mode);
     }
 
     /**
