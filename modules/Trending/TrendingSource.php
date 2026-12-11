@@ -214,8 +214,13 @@ class TrendingSource
     /**
      * Fallback: top post IDs via WordPress Popular Posts. [] when WPP is not active.
      *
-     * With a publish-date limit, asks WPP for more posts than needed and
-     * filters afterwards, since older posts are dropped here.
+     * With a publish-date limit, older posts are dropped here, so WPP is
+     * asked for as many entries as Plausible returns (PAGE_LIMIT) rather than
+     * just $limit. Like the Plausible path, this is a bounded scan: if more
+     * than PAGE_LIMIT older posts outrank every recent one, the result is
+     * short (the most-read hero then falls back to the newest article). An
+     * accepted trade-off -- one cached query an hour instead of paging
+     * through WPP's whole ranking.
      *
      * @return list<int>
      */
@@ -226,16 +231,20 @@ class TrendingSource
         }
 
         $ids = wpp_get_ids([
-            'limit'     => $published_after > 0 ? min($limit * 5, 100) : $limit,
+            'limit'     => $published_after > 0 ? self::PAGE_LIMIT : $limit,
             'range'     => $range,
             'post_type' => 'post',
         ]);
         if (!is_array($ids)) {
             return [];
         }
+        $ids = array_map('intval', $ids);
+        if ($published_after <= 0) {
+            return $ids;
+        }
 
         $result = [];
-        foreach (array_map('intval', $ids) as $post_id) {
+        foreach ($ids as $post_id) {
             if (count($result) >= $limit) {
                 break;
             }
