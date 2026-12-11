@@ -125,6 +125,30 @@
         }
       }
     },
+    "skipFirst": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 17,
+            "render": true,
+            "attrName": "skipFirst.innerContent",
+            "label": "Ersten Artikel überspringen",
+            "description": "Den meistgelesenen Artikel weglassen, weil die Aufmacher-Karte („Meistgelesen“) ihn schon zeigt. Dafür „Zeitraum“ und „Veröffentlicht innerhalb“ wie bei der Aufmacher-Karte einstellen.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/toggle",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
     "showThumbnail": {
       "type": "object",
       "settings": {

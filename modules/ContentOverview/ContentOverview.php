@@ -63,21 +63,12 @@ class ContentOverview implements DependencyInterface
     private static ?int $rendered_hero_id = null;
 
     /**
-     * Whether the feed keeps the hero's post instead of excluding it. Set
-     * when the hero shows the most-read article ("Meistgelesen"): "Das
-     * Neueste" then lists every new article, the hero's included.
+     * Whether the feed keeps the hero's post instead of excluding it: when
+     * the hero Artikelkarte is set to "Meistgelesen" (its newest-article
+     * fallback included). Only a hero showing the Loop's or page's post --
+     * on the front page, the newest article -- is left out of the feed.
      */
     private static bool $hero_in_feed = false;
-
-    /**
-     * ID of the post the hero Artikelkarte rendered during this request, or
-     * null if none has (yet). TrendingItems uses it to leave the hero's
-     * post out of its list.
-     */
-    public static function rendered_hero_id(): ?int
-    {
-        return self::$rendered_hero_id;
-    }
 
     /**
      * Render a single local post as the feed's article card.
@@ -99,9 +90,9 @@ class ContentOverview implements DependencyInterface
      * @param string   $hero_mode        For a hero card, how it picked its
      *                                   post: "context" (Loop / page),
      *                                   "most-read" or "newest-fallback".
-     *                                   Sent with its "Hero Click" event; a
-     *                                   "most-read" hero also stays in the
-     *                                   Inhaltsübersicht feed.
+     *                                   Sent with its "Hero Click" event.
+     *                                   Only a "context" hero is left out of
+     *                                   the Inhaltsübersicht feed.
      *
      * @return string Card HTML.
      */
@@ -119,7 +110,7 @@ class ContentOverview implements DependencyInterface
         // excludes — see exclude_hero_post().
         if ($hero && null === self::$rendered_hero_id) {
             self::$rendered_hero_id = (int) $post->ID;
-            self::$hero_in_feed     = 'most-read' === $hero_mode;
+            self::$hero_in_feed     = 'context' !== $hero_mode;
             // The hero's clicks are tracked as "Hero Click", not "Feed Click".
             if ('feed' === $tracking_context) {
                 $tracking_context = 'hero';

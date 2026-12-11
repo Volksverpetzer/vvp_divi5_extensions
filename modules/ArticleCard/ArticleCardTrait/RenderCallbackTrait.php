@@ -22,13 +22,6 @@ use VVP\Divi5\Trending\TrendingSource;
 trait RenderCallbackTrait
 {
     /**
-     * TTL for an empty most-read result (Plausible and WPP both unavailable,
-     * or no post qualifies), so the card retries soon instead of showing the
-     * newest-post fallback for a full hour. Same as TrendingItems.
-     */
-    private const EMPTY_RESULT_CACHE_TTL = 5 * \MINUTE_IN_SECONDS;
-
-    /**
      * @param array          $attrs
      * @param string         $content
      * @param WP_Block       $block
@@ -44,10 +37,10 @@ trait RenderCallbackTrait
         $hero   = ($attrs['hero']['innerContent']['desktop']['value'] ?? 'off') === 'on';
         $source = $attrs['source']['innerContent']['desktop']['value'] ?? 'context';
 
-        // How the post was picked: tracked with the hero's clicks, and only a
-        // card that really shows the most-read article stays in the
-        // Inhaltsübersicht feed -- the newest-post fallback is excluded there
-        // like any other hero, so it doesn't show twice at the top.
+        // How the post was picked: tracked with the hero's clicks. Only a
+        // "context" hero (the Loop's newest article) is left out of the
+        // Inhaltsübersicht feed; a "Meistgelesen" hero, its fallback
+        // included, stays in it.
         $hero_mode = 'context';
         if ('mostRead' === $source) {
             $post = self::get_most_read_post(
@@ -93,33 +86,23 @@ trait RenderCallbackTrait
 
     /**
      * The most-read article ("Beitrag": "Meistgelesen"), or null when there
-     * is none. Only the ID is cached (1h, like TrendingItems); the card is
-     * rendered fresh, and the post is re-checked since it may have been
-     * unpublished since.
+     * is none: the first still-published article of the shared ranking, so
+     * it's the one TrendingItems' and TrendingList's "Ersten Artikel
+     * überspringen" leaves out (with the same settings).
      *
      * @param string $range   Ranking window ("Zeitraum").
      * @param string $max_age Publish-date limit ("Veröffentlicht innerhalb").
      */
     private static function get_most_read_post(string $range, string $max_age): ?\WP_Post
     {
-        $cache_key = 'vvp_ac_most_read_v1_' . md5("{$range}_{$max_age}");
-        $cached    = get_transient($cache_key);
-
-        if (false === $cached) {
-            $cached = 0;
-            $ids    = TrendingSource::get_top_post_ids(5, $range, TrendingSource::published_after($max_age, time()));
-            foreach ($ids as $post_id) {
-                if (ContentOverview::is_card_post(get_post($post_id))) {
-                    $cached = $post_id;
-                    break;
-                }
+        foreach (TrendingSource::get_ranking($range, $max_age) as $post_id) {
+            $post = get_post($post_id);
+            if (ContentOverview::is_card_post($post)) {
+                return $post;
             }
-            set_transient($cache_key, $cached, $cached > 0 ? HOUR_IN_SECONDS : self::EMPTY_RESULT_CACHE_TTL);
         }
 
-        $post = (int) $cached > 0 ? get_post((int) $cached) : null;
-
-        return ContentOverview::is_card_post($post) ? $post : null;
+        return null;
     }
 
     /**

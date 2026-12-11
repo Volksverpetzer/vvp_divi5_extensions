@@ -383,9 +383,10 @@ trait RenderCallbackTrait
      * hero post is not in the (stale) list yet, nothing is dropped — the hero
      * post is not in the feed anyway, so no duplicate can appear.
      *
-     * A hero showing the most-read article ("Meistgelesen") asks to stay in
-     * the feed (ContentOverview::$hero_in_feed): then nothing is dropped,
-     * so "Das Neueste" lists every new article.
+     * A hero set to "Meistgelesen" (its newest-article fallback included)
+     * stays in the feed (ContentOverview::$hero_in_feed): then nothing is
+     * dropped, so "Das Neueste" lists every new article. Only a hero showing
+     * the Loop's or page's post -- the newest article -- is left out.
      *
      * @param array $articles Merged, deduped, date-sorted article list.
      *

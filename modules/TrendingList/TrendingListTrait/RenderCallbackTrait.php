@@ -21,23 +21,27 @@ use VVP\Divi5\TrendingList\TrendingList;
 
 trait RenderCallbackTrait
 {
-    /**
-     * TTL for an empty result (Plausible and WPP both unavailable, or the range
-     * yields no posts). Caching that at the full 1h TTL like a normal
-     * successful result would leave the list looking empty for up to an
-     * hour after a transient hiccup, with no way to force a retry sooner
-     * than a full hour -- see PR #111 (RelatedItems), which hit the same
-     * failure mode.
-     */
-    private const EMPTY_RESULT_CACHE_TTL = 5 * \MINUTE_IN_SECONDS;
+    /** Number of articles shown. */
+    private const ITEM_COUNT = 3;
 
     public static function render_callback($attrs, $content, $block, $elements)
     {
         // "range" is declared with attrName "range.innerContent" in
         // module.json, so it's stored under attrs.range.innerContent.<bp>.value,
         // not attrs.range.<bp>.value — see PR #105.
-        $range = $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days';
-        $items = self::get_trending_items(3, $range);
+        $range   = $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days';
+        $max_age = $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'any';
+        $skip    = ($attrs['skipFirst']['innerContent']['desktop']['value'] ?? 'off') === 'on';
+        $items   = self::get_trending_items($range, $max_age, $skip);
+
+        // "headline" replaces "Trending", "showHeadline" toggles it. Off
+        // unless set, like TrendingItems: existing instances sit under a
+        // separate Divi text module, which must not get a second heading.
+        $headline_text = trim($attrs['headline']['innerContent']['desktop']['value'] ?? '');
+        $show_headline = ($attrs['showHeadline']['innerContent']['desktop']['value'] ?? 'off') === 'on';
+        if ('' === $headline_text) {
+            $headline_text = 'Trending';
+        }
 
         $parent       = BlockParserStore::get_parent($block->parsed_block['id'], $block->parsed_block['storeInstance']);
         $parent_attrs = $parent->attrs ?? [];
@@ -63,6 +67,14 @@ trait RenderCallbackTrait
                     'orderIndex'    => $block->parsed_block['orderIndex'],
                     'storeInstance' => $block->parsed_block['storeInstance'],
                 ]),
+                $show_headline
+                    ? HTMLUtility::render([
+                        'tag'               => 'h2',
+                        'attributes'        => ['class' => 'vvp-tl__section-title'],
+                        'childrenSanitizer' => 'esc_html',
+                        'children'          => $headline_text,
+                    ])
+                    : '',
                 HTMLUtility::render([
                     'tag'               => 'div',
                     'attributes'        => [
@@ -77,38 +89,32 @@ trait RenderCallbackTrait
     }
 
     /**
+     * The list items: the still-published articles of the ranking shared
+     * with the most-read Artikelkarte (TrendingSource::get_ranking()),
+     * without the first if "Ersten Artikel überspringen" is on -- with the
+     * hero's Zeitraum and Veröffentlicht innerhalb, exactly the one the hero
+     * shows. Unpublished posts are skipped before that, like the hero does,
+     * so both stay in step.
+     *
+     * Not cached itself: the ranking is, and building ITEM_COUNT items from
+     * it is cheap.
+     *
      * @return list<array{title:string,link:string,date:string,authors:list<string>}>
      */
-    private static function get_trending_items(int $item_count, string $range): array
+    private static function get_trending_items(string $range, string $max_age, bool $skip_first): array
     {
-        // Bump this prefix whenever the cached item shape OR the author
-        // lookup logic changes -- v3 fixes get_authors_for_post() calling a
-        // PublishPress function name that didn't exist, so v2-cached items
-        // hold co-authored posts' data with only the single fallback author
-        // baked in and must not be served after this fix (up to 1h TTL).
-        // v4: ranking source switched from WPP to Plausible (TrendingSource).
-        $cache_key = 'vvp_tl_v4_' . md5("{$item_count}_{$range}");
-        $cached    = get_transient($cache_key);
-        if ($cached !== false) {
-            return $cached;
-        }
-
-        $ids   = TrendingSource::get_top_post_ids(min($item_count * 5, 100), $range);
         $items = [];
-
-        foreach ($ids as $post_id) {
-            if (count($items) >= $item_count) {
+        foreach (TrendingSource::get_ranking($range, $max_age) as $post_id) {
+            if (count($items) >= self::ITEM_COUNT + 1) {
                 break;
             }
-            $post = self::build_post_data((int) $post_id);
-            if ($post !== null) {
-                $items[] = $post;
+            $item = self::build_post_data((int) $post_id);
+            if (null !== $item) {
+                $items[] = $item;
             }
         }
 
-        $ttl = empty($items) ? self::EMPTY_RESULT_CACHE_TTL : HOUR_IN_SECONDS;
-        set_transient($cache_key, $items, $ttl);
-        return $items;
+        return array_slice($items, $skip_first ? 1 : 0, self::ITEM_COUNT);
     }
 
     /**

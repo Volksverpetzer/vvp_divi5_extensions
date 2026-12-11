@@ -88,9 +88,8 @@ Renders a card grid of the most-read articles within a configurable time range, 
 
 - Zeitraum (`range`): time window for trending data (e.g. `last7days`)
 - Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
+- Ersten Artikel überspringen (`skipFirst`, default off): leaves out the ranking's first article — with the hero Artikelkarte's Zeitraum and Veröffentlicht innerhalb, exactly the one a „Meistgelesen“ hero shows, since both read the same cached ranking (`TrendingSource::get_ranking()`).
 - Vorschaubild anzeigen (`showThumbnail`): toggle thumbnail display
-
-Leaves out the post the page's hero Artikelkarte rendered (`ContentOverview::rendered_hero_id()`), so on the front page it continues with the next most-read articles after a most-read hero. This needs the hero to come before the module in the page's document order.
 
 **Architecture:**
 
@@ -104,6 +103,9 @@ Renders a compact numbered list of trending article titles and authors within a 
 **Settings (DIVI):**
 
 - Zeitraum (`range`): time window for trending data (e.g. `last7days`)
+- Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
+- Ersten Artikel überspringen (`skipFirst`, default off): leaves out the ranking's first article — with the hero Artikelkarte's Zeitraum and Veröffentlicht innerhalb, exactly the one a „Meistgelesen“ hero shows, since both read the same cached ranking (`TrendingSource::get_ranking()`).
+- Überschrift (`headline`, default „Trending“) and Überschrift anzeigen (`showHeadline`; off unless set, on in new modules): an `<h2>` above the list, styled like the front page's former Divi text heading (14px, semibold, uppercase, `#737373`)
 
 **Architecture:**
 
@@ -135,11 +137,11 @@ Renders the current post as the same article card the Inhaltsübersicht feed use
 **Settings (DIVI):**
 
 - Als Aufmacher (Hero) anzeigen (`hero`, toggle, off by default): lead-story layout for the front page — larger title as `<h2>` and text, framed like the regular cards but without hover effect, right-aligned meta data footer, unclamped excerpt, `large` image size loaded eagerly with `fetchpriority="high"` (the hero image is usually the LCP element; feed cards keep `loading="lazy"`). Only the first hero card rendered on a page gets this layout; any further ones render as normal cards.
-- Beitrag (`source`, default `context`): `context` shows the Loop's or page's post (below); `mostRead` shows the most-read article via `TrendingSource`, ranked over Zeitraum (`range`, default `last7days`) among articles published within Veröffentlicht innerhalb (`maxAge`, default `last7days`). The ID is cached for an hour (5 minutes when empty); without ranking data the card shows the newest article. Don't put a `mostRead` card in a Loop — every iteration would show the same article.
+- Beitrag (`source`, default `context`): `context` shows the Loop's or page's post (below); `mostRead` shows the most-read article via `TrendingSource`, ranked over Zeitraum (`range`, default `last7days`) among articles published within Veröffentlicht innerhalb (`maxAge`, default `last7days`). It takes the first article of the cached ranking that Trending Beiträge and Trending Liste share (`TrendingSource::get_ranking()`); without ranking data the card shows the newest article. Don't put a `mostRead` card in a Loop — every iteration would show the same article.
 
 Clicks on the hero send the Plausible event „Hero Click“ (not „Feed Click“) with a `mode` property: `most-read`, `newest-fallback` or `context`. Add „Hero Click“ as a custom event goal in Plausible, and `mode` as a custom property, to see it in the dashboard.
 
-**Front-page hero, most-read:** one Artikelkarte outside a Loop with Beitrag „Meistgelesen“ and the hero toggle on. A most-read hero stays in the Inhaltsübersicht feed, so „Das Neueste“ lists every new article (the newest-article fallback is excluded as usual). Trending Beiträge leaves the hero's post out instead; set its „Veröffentlicht innerhalb“ to the hero's value so both draw from the same articles.
+**Front-page hero, most-read:** one Artikelkarte outside a Loop with Beitrag „Meistgelesen“ and the hero toggle on. A „Meistgelesen“ hero (its newest-article fallback included) stays in the Inhaltsübersicht feed, so „Das Neueste“ lists every new article; only a hero showing the Loop's or page's post is left out of the feed. To start Trending after the hero's article, turn on „Ersten Artikel überspringen“ in Trending Beiträge / Trending Liste and give them the hero's „Zeitraum“ and „Veröffentlicht innerhalb“.
 
 **Front-page hero setup (newest article):** a Loop with query type **"Post Types" → Post**, **1 post per page**, newest first, containing one Artikelkarte with the hero toggle on. The hero card registers the post it rendered (`ContentOverview::$rendered_hero_id`), and the Inhaltsübersicht feed further down excludes exactly that post — so the feed stays duplicate-free whatever the Loop shows (e.g. a sticky post). This relies on the hero rendering before the feed, i.e. sitting above it on the page; otherwise the feed falls back to excluding the newest published post.
 
@@ -493,7 +495,7 @@ The module reads the author(s) for the current context (PublishPress Authors if 
 
 ### Trending Beiträge / Trending Liste
 
-Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). When Plausible isn't configured, the request fails, or no result maps to a published post, they fall back to **WordPress Popular Posts** (`wpp_get_ids`). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. Results are cached for an hour (5 minutes when empty). The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
+Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). When Plausible isn't configured, the request fails, or no result maps to a published post, they fall back to **WordPress Popular Posts** (`wpp_get_ids`). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. The ranking (`TrendingSource::get_ranking()`, top 10 articles per Zeitraum / Veröffentlicht innerhalb pair) is cached for an hour (5 minutes when empty) and shared with the most-read Artikelkarte. The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
 
 Plausible is configured in `wp-config.php`:
 

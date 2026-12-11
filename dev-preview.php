@@ -349,12 +349,6 @@ namespace VVP\Divi5\ContentOverview {
             return is_object($post) && 'post' === $post->post_type && 'publish' === $post->post_status;
         }
 
-        // No hero Artikelkarte in the preview, so TrendingItems excludes nothing.
-        public static function rendered_hero_id(): ?int
-        {
-            return null;
-        }
-
         public static function render_article_card(object $post, bool $hero = false, string $tracking_context = 'feed', bool $show_image = true, string $image_sizes = ''): string
         {
             $id    = (int) $post->ID;
@@ -431,7 +425,7 @@ namespace VVP\Divi5\TrendingItems {
 
         public static function render(string $range = 'last7days'): string
         {
-            return self::render_list($range, 'any', true);
+            return self::render_list($range, 'any', false, true);
         }
     }
 
