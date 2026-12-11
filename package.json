@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@cspell/dict-de-de": "^4.1.4",
-    "@divi/module": "^1.0.15",
+    "@divi/module": "^1.0.16",
     "@divi/module-library": "^1.0.16",
     "@divi/types": "^1.0.14",
     "@eslint/js": "^10.0.1",

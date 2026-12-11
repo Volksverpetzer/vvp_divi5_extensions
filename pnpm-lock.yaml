@@ -208,8 +208,8 @@ importers:
         specifier: ^4.1.4
         version: 4.1.4
       '@divi/module':
-        specifier: ^1.0.15
-        version: 1.0.15
+        specifier: ^1.0.16
+        version: 1.0.16
       '@divi/module-library':
         specifier: ^1.0.16
         version: 1.0.16
@@ -629,8 +629,8 @@ packages:
     resolution: {integrity: sha512-TkeLcaSUnmphauoeGNi1LfsMq+cq4OEfDWiQ2fRfq7PBMYKLks01qiTsl/cgi9M3nAuGc018Lu8b8OXrOEwsAA==}
     engines: {node: '>=22.18.0'}
 
-  '@divi/context-library@1.0.4':
-    resolution: {integrity: sha512-BD6oSGDjFgPK1/+wmCF3V7Ah86Saf+AYGVYMVyTnddSKgYnVxiwvgcSYPjEAvWXLOwF3nMOG5JWwHF4R4bsJSA==}
+  '@divi/context-library@1.0.5':
+    resolution: {integrity: sha512-Fq2hF5WelDg2Qbb87FzjFMcTpZjXvY1Rue5OOhOi4JzsVj3U/uU0tP0p6DCFoOLbbnvdFBjVYtdf3N9p8Zg1HQ==}
 
   '@divi/conversion@1.0.4':
     resolution: {integrity: sha512-VcPaK9g+rxNl51Sp4btWWN+aAA61laV6Ee82xUcGxhfWmYo3eDn/ukQ0KLAnYiPqR47BaUHFRsPW3JHuniAMbA==}
@@ -641,8 +641,8 @@ packages:
   '@divi/draggable@1.0.1':
     resolution: {integrity: sha512-e/KSgrrw01hCuzS2CeojexHm4Gw2pVmtOXkAQhHqGTWXk5ygqycdcCPgRXWwBT37ko7MHIUMRcGfzdch+DCCHA==}
 
-  '@divi/field-library@1.0.14':
-    resolution: {integrity: sha512-/4CvVEFNzebzLwyXygNCVAc/paLBxNhwfnq07IgS8Zo+SXHgEJ3niW06lAFhZz6ww0K3ANJo4MzMVyIIOxmQiQ==}
+  '@divi/field-library@1.0.15':
+    resolution: {integrity: sha512-vaTCOxHKwoVKmQRs6zzNND3Ze9FpfhUlGknGqeaBOQA19M3G1TJyfQkR89Oxp9Mpsw92I3y4ck88FHbXYaPNKQ==}
 
   '@divi/hooks@1.0.1':
     resolution: {integrity: sha512-Zy04D4ZTd/SVNKFVXQ4BEOQ90/80f49XgGnQbsUVwW8faBAuimyf5WVTiLitqQF5IG40bLxUUkLCBOBntraGnA==}
@@ -650,8 +650,8 @@ packages:
   '@divi/icon-library@1.0.3':
     resolution: {integrity: sha512-/K7PGPRV+4oN89gno3q2kp6QSDQP9Cr+x/rHlr2h6l/j/7sRAdRcRnbqXQCv0twgYBsIamibQbM7Ox7nycd3/g==}
 
-  '@divi/modal@1.0.8':
-    resolution: {integrity: sha512-6/bZdAM3NzgqPTBm96bzXspQ5UY33pdiX1ko+5Ct94bsQ7KEhkvb5TmJD4WEmNKEQufAjzoxub2iQdYzN5vocA==}
+  '@divi/modal@1.0.9':
+    resolution: {integrity: sha512-z0wjOyLL/LXypRklPl577qex40m3RVY92EJixaLObCQmggVOHDcAhRFjJg1+JDc2o1vHNuGc4UgyTfJTO20zBQ==}
 
   '@divi/module-library@1.0.16':
     resolution: {integrity: sha512-UwJ5OwV0kInB0dLlR10UOWm/KDJpVgwbs5m0XwTcTf1m5/owf1mqS8Ck1IUzWzUPLWou+z3zYmiBdf/gL+LzUw==}
@@ -659,23 +659,32 @@ packages:
   '@divi/module-utils@1.0.15':
     resolution: {integrity: sha512-Y4FC5W+mpW/cUFbFHmABA1YmC/htTv5uHokjgbmadKrblW0YmHysODjx39eMAwoNhyRs8D+kzeSILIS8+Tpsxg==}
 
-  '@divi/module@1.0.15':
-    resolution: {integrity: sha512-2U746L2TjDiBvp/nQ8A3urLbEFqAwdxaLiGEAm3b74lL0FA1R2zXA/ImB5Ld6JXcZCZhr5JpnROXz2FOjvlKQw==}
+  '@divi/module-utils@1.0.16':
+    resolution: {integrity: sha512-XiHWT+/b/yi/5ug8qVcEk6AKYNoeEgxqSHORDZQSZJAHB4xjVQ+RgQPmMPqQaj8cIQKmm6O6LCLvj/+B3Ta9VQ==}
 
-  '@divi/right-click-options@1.0.10':
-    resolution: {integrity: sha512-N+aQgfr5atHAWe2LVhtDWbgR8HMZQYpmpUWe8Ykityp4sbv5dT/hNrGavQ8UcxR2MS30EuFuoeZtA02dBBtzsw==}
+  '@divi/module@1.0.16':
+    resolution: {integrity: sha512-uA/h/4en35YqfIMPALP4MkkEOP2w9EUUT1DJw1WkbV4BafMaq0Ax3/bv26jepepfjk5VUfn4u1sWkmnAbZiDfQ==}
 
-  '@divi/script-library@1.0.13':
-    resolution: {integrity: sha512-aP2GuXf+GxtHWPOw6rCoBbpRTgQqXPXv6v3szLCi5uBQrNJcmuFyJp5nXc30Lqq3iNBoROzx5l42racZqDhLQA==}
+  '@divi/right-click-options@1.0.11':
+    resolution: {integrity: sha512-nHISWWMBrwIJCnINi7/Dqd27oiIok1avfKh0q9OuLzAP5YnAU1sMlQ5gUPYmFn0Nv/29ya0aJ9gDlIMY/6s3lA==}
+
+  '@divi/script-library@1.0.14':
+    resolution: {integrity: sha512-ut3FOKEa4NEygiL3IlmA5xydoFSaAHrjHGkYI80vjKgdxNMRL8rRdQ4lL9O1h+aIoCprdJmsLd3dZFbfZhVzMQ==}
 
   '@divi/style-library@1.0.11':
     resolution: {integrity: sha512-vO2u1zeYw2x2uDezXbJtCCcy8sEx6r59uOuPI5+wieC0hhFAZij7BMCCFVSUBTo07V5eYNu0SKZm+B2YleGXmw==}
+
+  '@divi/style-library@1.0.12':
+    resolution: {integrity: sha512-vttGuqBLWqoLkW/pjESuRbl48JOmQciH7SqcUfvmLDxFs0a6wukGgS2DQfwKGH4ZQ9ieCccTuswXZfQvd0ZcoA==}
 
   '@divi/types-external@1.0.2':
     resolution: {integrity: sha512-ukS/Uud+1kQXpX69phIDbxupYpy8+/VGBRpHJ+LXQGMh+/uO3Qhc84ZFxm8KGzCTKH12Q/9PoaPm74uNpUNu7A==}
 
   '@divi/types@1.0.14':
     resolution: {integrity: sha512-MDcMdCPVPhFDfiMnAXnDURT/aP21HaNyXkoK8klXqIBHJ3qxn7lp7edJQmojACEvlRmbEdrGdHRLnYd6eLlNYQ==}
+
+  '@divi/types@1.0.15':
+    resolution: {integrity: sha512-4uDNTPBBiPJqOWZwtpMEQQXhN9WPL2UJHOLr4PFPewlU9YzCK1BEim9pVQ9fpT+e/FClTU9mPCZvNOutkxcSvQ==}
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
@@ -3675,9 +3684,9 @@ snapshots:
 
   '@cspell/url@10.7.0': {}
 
-  '@divi/context-library@1.0.4':
+  '@divi/context-library@1.0.5':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       react: 18.2.0
 
   '@divi/conversion@1.0.4(react@18.2.0)':
@@ -3697,15 +3706,15 @@ snapshots:
     dependencies:
       react: 18.2.0
 
-  '@divi/field-library@1.0.14':
+  '@divi/field-library@1.0.15':
     dependencies:
       '@divi/data': 1.0.3
       '@divi/draggable': 1.0.1
       '@divi/icon-library': 1.0.3
-      '@divi/module-utils': 1.0.15
-      '@divi/script-library': 1.0.13
-      '@divi/style-library': 1.0.11
-      '@divi/types': 1.0.14
+      '@divi/module-utils': 1.0.16
+      '@divi/script-library': 1.0.14
+      '@divi/style-library': 1.0.12
+      '@divi/types': 1.0.15
       '@divi/types-external': 1.0.2
       '@types/codemirror': 5.60.18
       '@types/css-tree': 2.3.11
@@ -3728,17 +3737,17 @@ snapshots:
       react: 18.2.0
       zod: 4.6.7
 
-  '@divi/modal@1.0.8':
+  '@divi/modal@1.0.9':
     dependencies:
       '@divi/draggable': 1.0.1
       '@divi/hooks': 1.0.1
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
 
   '@divi/module-library@1.0.16':
     dependencies:
-      '@divi/module': 1.0.15
+      '@divi/module': 1.0.16
       '@divi/module-utils': 1.0.15
       '@divi/style-library': 1.0.11
       '@divi/types': 1.0.14
@@ -3759,41 +3768,62 @@ snapshots:
       react: 18.2.0
       zod: 4.6.7
 
-  '@divi/module@1.0.15':
+  '@divi/module-utils@1.0.16':
     dependencies:
-      '@divi/context-library': 1.0.4
+      '@divi/data': 1.0.3
+      '@divi/types': 1.0.15
+      '@divi/types-external': 1.0.2
+      '@types/seamless-immutable': 7.1.19
+      react: 18.2.0
+      zod: 4.6.7
+
+  '@divi/module@1.0.16':
+    dependencies:
+      '@divi/context-library': 1.0.5
       '@divi/conversion': 1.0.4(react@18.2.0)
-      '@divi/field-library': 1.0.14
-      '@divi/modal': 1.0.8
-      '@divi/module-utils': 1.0.15
-      '@divi/right-click-options': 1.0.10
-      '@divi/script-library': 1.0.13
-      '@divi/style-library': 1.0.11
-      '@divi/types': 1.0.14
+      '@divi/field-library': 1.0.15
+      '@divi/modal': 1.0.9
+      '@divi/module-utils': 1.0.16
+      '@divi/right-click-options': 1.0.11
+      '@divi/script-library': 1.0.14
+      '@divi/style-library': 1.0.12
+      '@divi/types': 1.0.15
       '@divi/types-external': 1.0.2
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
 
-  '@divi/right-click-options@1.0.10':
+  '@divi/right-click-options@1.0.11':
     dependencies:
-      '@divi/module-utils': 1.0.15
-      '@divi/types': 1.0.14
+      '@divi/module-utils': 1.0.16
+      '@divi/types': 1.0.15
       '@types/seamless-immutable': 7.1.19
       react: 18.2.0
 
-  '@divi/script-library@1.0.13':
+  '@divi/script-library@1.0.14':
     dependencies:
-      '@divi/types': 1.0.14
+      '@divi/types': 1.0.15
       react: 18.2.0
 
   '@divi/style-library@1.0.11':
     dependencies:
-      '@divi/module': 1.0.15
+      '@divi/module': 1.0.16
       '@divi/types': 1.0.14
+
+  '@divi/style-library@1.0.12':
+    dependencies:
+      '@divi/module': 1.0.16
+      '@divi/module-utils': 1.0.16
+      '@divi/types': 1.0.15
 
   '@divi/types-external@1.0.2': {}
 
   '@divi/types@1.0.14':
+    dependencies:
+      '@wordpress/blocks': 12.19.13(react@18.2.0)
+      react: 18.2.0
+      seamless-immutable: 7.1.4
+
+  '@divi/types@1.0.15':
     dependencies:
       '@wordpress/blocks': 12.19.13(react@18.2.0)
       react: 18.2.0
