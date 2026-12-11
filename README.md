@@ -105,7 +105,7 @@ Renders a compact numbered list of trending article titles and authors within a 
 - Zeitraum (`range`): time window for trending data (e.g. `last7days`)
 - Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
 - Ersten Artikel überspringen (`skipFirst`, default off): leaves out the ranking's first article — with the hero Artikelkarte's Zeitraum and Veröffentlicht innerhalb, exactly the one a „Meistgelesen“ hero shows, since both read the same cached ranking (`TrendingSource::get_ranking()`).
-- Überschrift (`headline`, default „Trending“) and Überschrift anzeigen (`showHeadline`; off unless set, on in new modules): an `<h2>` above the list, styled like the front page's former Divi text heading (14px, semibold, uppercase, `#737373`)
+- Überschrift (`headline`, default „Trending“) and Überschrift anzeigen (`showHeadline`; off unless set, on in new modules): an `<h2>` above the list, styled and spaced like the front page's former Divi text heading (14px, semibold, uppercase, `#737373`, in a 38px line box directly above the list)
 
 **Architecture:**
 
