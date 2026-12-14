@@ -237,9 +237,15 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     >
       {image_url &&
         (imageHtml !== undefined ? (
+          // The markup belongs to the server and Image Source Control, whose
+          // captions.min.js keeps restyling the credit (after
+          // DOMContentLoaded, on load and resize), possibly between the
+          // `imageHtml` snapshot and this hydration. React never rewrites it
+          // on hydration anyway; this only silences the dev-build warning.
           <div
             className="vvp-co__feed-image-wrap"
             dangerouslySetInnerHTML={{ __html: imageHtml }}
+            suppressHydrationWarning
           />
         ) : (
           <div className="vvp-co__feed-image-wrap">

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Article cards on the front page no longer throw React hydration errors when Image Source Control links an image's credit. On the front page ISC adds its credits to the assembled page after `the_content`, so the existing unwrap on `the_content` missed them and the credit link ended up nested in the card link, which the browser splits. The credit links inside a card's image are now also removed from the whole page's output (an output buffer started on `wp`); the credit text stays. A card that still arrives split is rendered on the client instead of hydrated, so it no longer logs a hydration error.
+- Article cards no longer log "A tree hydrated but some attributes of the server rendered HTML didn't match" for their image. Image Source Control's `captions.min.js` restyles each credit (after `DOMContentLoaded`, on load and resize), which can land between the card's `imageHtml` snapshot and React's asynchronous hydration. The image wrapper now has `suppressHydrationWarning`; React never rewrote that markup, so only the warning goes (visible in the development React build that prerelease deploys).
 
 ## [1.8.0] - 2026-12-03
 
