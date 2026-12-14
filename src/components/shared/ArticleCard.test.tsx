@@ -231,6 +231,44 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     mount.remove();
   });
 
+  it("doesn't warn when Image Source Control restyles the credit during hydration", async () => {
+    const serverHtml = renderToStaticMarkup(<ArticleCard {...props} />).replace(
+      /(<img[^>]*>)/,
+      '<span class="isc-source">$1<span class="isc-source-text">© dpa</span></span>',
+    );
+    const mount = document.createElement("div");
+    mount.innerHTML = serverHtml;
+    document.body.appendChild(mount);
+
+    const imageHtml = mount.querySelector(
+      ":scope > a > .vvp-co__feed-image-wrap",
+    )!.innerHTML;
+    // ISC's captions.min.js positions each credit with inline styles
+    // (100 ms after DOMContentLoaded, on load, on resize and from a
+    // MutationObserver), so it can land between this snapshot and React's
+    // asynchronous hydration.
+    mount
+      .querySelector<HTMLElement>(".isc-source-text")!
+      .setAttribute("style", "position: absolute; opacity: 0.7;");
+
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    try {
+      await act(async () => {
+        hydrateRoot(mount, <ArticleCard {...props} imageHtml={imageHtml} />);
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
+    // React doesn't touch the markup: ISC's styles stay.
+    expect(
+      mount.querySelector<HTMLElement>(".isc-source-text")?.style.position,
+    ).toBe("absolute");
+    mount.remove();
+  });
+
   it("doesn't treat an intact card as split", () => {
     const mount = document.createElement("div");
     mount.innerHTML = renderToStaticMarkup(<ArticleCard {...props} />);
