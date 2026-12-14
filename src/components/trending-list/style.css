@@ -1,5 +1,20 @@
 /* Trending List — frontend styles */
 @import "../../styles/vvp-tokens.css";
+/* "Überschrift": the look and position of the Divi text module that used
+   to sit above the list on the front page (14px, semibold, uppercase,
+   grey). That text sat in a 38px line box with the list right below it;
+   the same box here, so the space above and below the text matches. Divi
+   gives h2 its own font, size and padding, so those are reset. */
+.vvp-trending-list .vvp-tl__section-title {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 38px;
+  text-transform: uppercase;
+  color: #737373;
+}
 .vvp-trending-list .vvp-tl__list {
   display: flex;
   flex-direction: column;

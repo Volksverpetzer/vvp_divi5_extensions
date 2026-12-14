@@ -5,5 +5,8 @@ export const placeholderContent = {
   // unnoticed if the editor doesn't replace it.
   text: { innerContent: { desktop: { value: "" } } },
   url: { innerContent: { desktop: { value: "" } } },
-  qrLabel: { innerContent: { desktop: { value: "Scan mit dem Handy" } } },
+  buttonText: { innerContent: { desktop: { value: "" } } },
+  showUrl: { innerContent: { desktop: { value: "on" } } },
+  showQr: { innerContent: { desktop: { value: "on" } } },
+  showBackground: { innerContent: { desktop: { value: "on" } } },
 };

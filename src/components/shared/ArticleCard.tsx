@@ -16,7 +16,13 @@ export interface ArticleCardProps {
   category?: string;
   category_link?: string;
   source?: "volksverpetzer" | "pruefpunkt";
-  trackingContext?: "feed" | "trending" | "related";
+  trackingContext?: "feed" | "trending" | "related" | "hero";
+  /**
+   * How the hero picked its article, sent with "Hero Click": "most-read",
+   * "newest-fallback" (most-read without ranking data) or "context" (the
+   * Loop's / page's post). Set by PHP only on the hero.
+   */
+  heroMode?: "most-read" | "newest-fallback" | "context";
   /**
    * Open the card (and its category link) in a new tab. Derived from `link`
    * when omitted; PHP passes it explicitly for hydrated cards so server and
@@ -54,13 +60,26 @@ export interface ArticleCardProps {
  * past it. There the parser has already split the card: it closed the card
  * link at the credit, re-opened it inside the image wrapper and moved the
  * credit link out of `.isc-source-text`. Undo that, so the wrapper holds just
- * the image and its credit, without links.
+ * the image and its credit, without links. Such a card can't hydrate (see
+ * isSplitCard).
  */
 export const unwrapImageLinks = (wrap: Element) => {
   wrap.querySelectorAll("a").forEach((a) => a.replaceWith(...a.childNodes));
   const source = wrap.querySelector(":scope > .isc-source");
   const text = source?.querySelector(".isc-source-text");
   while (source && text && source.nextSibling) text.append(source.nextSibling);
+};
+
+/**
+ * Whether the parser split the server-rendered card in `mount` at a link
+ * nested in its image wrapper (see unwrapImageLinks): the wrapper then no
+ * longer sits in the card link. Its DOM can't match what React renders, so
+ * frontend.tsx renders such a card on the client instead of hydrating it,
+ * which would only fail with a hydration error and re-render anyway.
+ */
+export const isSplitCard = (mount: Element) => {
+  const wrap = mount.querySelector(".vvp-co__feed-image-wrap");
+  return !!wrap && !wrap.parentElement?.matches("a.vvp-co__feed-card");
 };
 
 const PruefpunktBadge: React.FC = () => (
@@ -81,6 +100,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   category_link,
   source = "volksverpetzer",
   trackingContext = "feed",
+  heroMode = "context",
   external,
   hero = false,
   image_credit,
@@ -110,7 +130,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   };
 
   const handleClick = () => {
-    if (trackingContext === "trending") {
+    if (trackingContext === "hero") {
+      trackEvent("Hero Click", { mode: heroMode });
+    } else if (trackingContext === "trending") {
       trackEvent("Trending Click");
     } else if (trackingContext === "related") {
       trackEvent("Related Click");
@@ -215,9 +237,15 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     >
       {image_url &&
         (imageHtml !== undefined ? (
+          // The markup belongs to the server and Image Source Control, whose
+          // captions.min.js keeps restyling the credit (after
+          // DOMContentLoaded, on load and resize), possibly between the
+          // `imageHtml` snapshot and this hydration. React never rewrites it
+          // on hydration anyway; this only silences the dev-build warning.
           <div
             className="vvp-co__feed-image-wrap"
             dangerouslySetInnerHTML={{ __html: imageHtml }}
+            suppressHydrationWarning
           />
         ) : (
           <div className="vvp-co__feed-image-wrap">

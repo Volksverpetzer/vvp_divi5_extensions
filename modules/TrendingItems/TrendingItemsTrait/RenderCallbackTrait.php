@@ -29,16 +29,6 @@ trait RenderCallbackTrait
     private const CARD_IMAGE_SIZES = '(max-width: 640px) 100vw, (max-width: 1023px) 33vw, 400px';
 
     /**
-     * TTL for an empty result (Plausible and WPP both unavailable, or the range
-     * yields no posts). Caching that at the full 1h TTL like a normal
-     * successful result would leave the list looking empty for up to an
-     * hour after a transient hiccup, with no way to force a retry sooner
-     * than a full hour -- see PR #111 (RelatedItems), which hit the same
-     * failure mode.
-     */
-    private const EMPTY_RESULT_CACHE_TTL = 5 * \MINUTE_IN_SECONDS;
-
-    /**
      * Lucide "arrow-up-right", shown next to the headline. Keep in sync with
      * the markup in src/components/trending-items/edit.tsx.
      */
@@ -51,6 +41,8 @@ trait RenderCallbackTrait
         // attrs.<name>.<bp>.value — see PR #105.
         $show_thumb = ($attrs['showThumbnail']['innerContent']['desktop']['value'] ?? 'on') !== 'off';
         $range      = $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days';
+        $max_age    = $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'any';
+        $skip_first = ($attrs['skipFirst']['innerContent']['desktop']['value'] ?? 'off') === 'on';
 
         // "headline" lets editors replace "Trending"; "showHeadline" toggles
         // it. Unlike ContentOverview this defaults to off: existing
@@ -94,27 +86,31 @@ trait RenderCallbackTrait
                         . self::HEADLINE_ICON
                         . '</h2>'
                     : '',
-                self::render_list($range, $show_thumb),
+                self::render_list($range, $max_age, $skip_first, $show_thumb),
             ],
         ]);
     }
+
+    /** Number of cards shown. */
+    private const ITEM_COUNT = 3;
 
     /**
      * The card list, or the empty-state message. Server-rendered cards,
      * hydrated by content-overview-frontend.js like the feed's; mirrors
      * src/components/trending-items/App.tsx.
+     *
+     * Reads the ranking shared with the most-read Artikelkarte
+     * (TrendingSource::get_ranking()). "Ersten Artikel überspringen" leaves
+     * out its first article -- with the hero's Zeitraum and Veröffentlicht
+     * innerhalb, exactly the one the hero shows.
      */
-    private static function render_list(string $range, bool $show_thumb): string
+    private static function render_list(string $range, string $max_age, bool $skip_first, bool $show_thumb): string
     {
         $cards = '';
-        foreach (self::get_trending_ids(3, $range) as $post_id) {
-            // Re-checked: a cached post may since have been unpublished.
-            $post = get_post($post_id);
-            if (ContentOverview::is_card_post($post)) {
-                $cards .= '<div class="vvp-ti__item">'
-                    . ContentOverview::render_article_card($post, false, 'trending', $show_thumb, self::CARD_IMAGE_SIZES)
-                    . '</div>';
-            }
+        foreach (self::get_card_posts($range, $max_age, $skip_first) as $post) {
+            $cards .= '<div class="vvp-ti__item">'
+                . ContentOverview::render_article_card($post, false, 'trending', $show_thumb, self::CARD_IMAGE_SIZES)
+                . '</div>';
         }
 
         return '' !== $cards
@@ -123,35 +119,22 @@ trait RenderCallbackTrait
     }
 
     /**
-     * IDs of the most-read articles in the range, cached. Only the IDs are
-     * cached; the cards are rendered fresh, so edits to a post show up
-     * right away.
+     * The posts to show: the ranking's still-published articles (re-checked,
+     * as a cached post may since have been unpublished -- the hero skips
+     * those the same way), without the first if asked, ITEM_COUNT at most.
      *
-     * @return list<int>
+     * @return list<\WP_Post>
      */
-    private static function get_trending_ids(int $item_count, string $range): array
+    private static function get_card_posts(string $range, string $max_age, bool $skip_first): array
     {
-        // Versioned: bump when what's cached here changes, so entries in the
-        // old format aren't served until they expire.
-        $cache_key = 'vvp_trending_v4_' . md5("{$item_count}_{$range}");
-        $cached    = get_transient($cache_key);
-        if (is_array($cached)) {
-            return $cached;
-        }
-
-        $ids = [];
-        foreach (TrendingSource::get_top_post_ids(min($item_count * 5, 100), $range) as $post_id) {
-            if (count($ids) >= $item_count) {
-                break;
-            }
-            if (ContentOverview::is_card_post(get_post($post_id))) {
-                $ids[] = $post_id;
+        $posts = [];
+        foreach (TrendingSource::get_ranking($range, $max_age) as $post_id) {
+            $post = get_post($post_id);
+            if (ContentOverview::is_card_post($post)) {
+                $posts[] = $post;
             }
         }
 
-        $ttl = empty($ids) ? self::EMPTY_RESULT_CACHE_TTL : HOUR_IN_SECONDS;
-        set_transient($cache_key, $ids, $ttl);
-
-        return $ids;
+        return array_slice($posts, $skip_first ? 1 : 0, self::ITEM_COUNT);
     }
 }

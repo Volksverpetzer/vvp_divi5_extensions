@@ -2,7 +2,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ArticleCard, unwrapImageLinks } from "./ArticleCard";
+import { ArticleCard, isSplitCard, unwrapImageLinks } from "./ArticleCard";
 
 const render = (props: Partial<React.ComponentProps<typeof ArticleCard>>) =>
   renderToStaticMarkup(
@@ -231,6 +231,50 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     mount.remove();
   });
 
+  it("doesn't warn when Image Source Control restyles the credit during hydration", async () => {
+    const serverHtml = renderToStaticMarkup(<ArticleCard {...props} />).replace(
+      /(<img[^>]*>)/,
+      '<span class="isc-source">$1<span class="isc-source-text">© dpa</span></span>',
+    );
+    const mount = document.createElement("div");
+    mount.innerHTML = serverHtml;
+    document.body.appendChild(mount);
+
+    const imageHtml = mount.querySelector(
+      ":scope > a > .vvp-co__feed-image-wrap",
+    )!.innerHTML;
+    // ISC's captions.min.js positions each credit with inline styles
+    // (100 ms after DOMContentLoaded, on load, on resize and from a
+    // MutationObserver), so it can land between this snapshot and React's
+    // asynchronous hydration.
+    mount
+      .querySelector<HTMLElement>(".isc-source-text")!
+      .setAttribute("style", "position: absolute; opacity: 0.7;");
+
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    try {
+      await act(async () => {
+        hydrateRoot(mount, <ArticleCard {...props} imageHtml={imageHtml} />);
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
+    // React doesn't touch the markup: ISC's styles stay.
+    expect(
+      mount.querySelector<HTMLElement>(".isc-source-text")?.style.position,
+    ).toBe("absolute");
+    mount.remove();
+  });
+
+  it("doesn't treat an intact card as split", () => {
+    const mount = document.createElement("div");
+    mount.innerHTML = renderToStaticMarkup(<ArticleCard {...props} />);
+    expect(isSplitCard(mount)).toBe(false);
+  });
+
   it("restores a card the parser split at a linked credit", async () => {
     // How the HTML parser reads a card whose credit links to its source
     // (parse5, per the spec): the card link ends before the image wrapper,
@@ -247,18 +291,21 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     );
     document.body.appendChild(mount);
     expect(mount.querySelectorAll(":scope > a")).toHaveLength(1);
+    expect(isSplitCard(mount)).toBe(true);
 
     const wrap = mount.querySelector(".vvp-co__feed-image-wrap")!;
     unwrapImageLinks(wrap);
     expect(wrap.querySelector("a")).toBeNull();
     expect(wrap.querySelector(".isc-source-text")?.textContent).toBe("© dpa");
 
+    // The split markup can't hydrate, so frontend.tsx renders it on the
+    // client instead, as here.
     const imageHtml = wrap.innerHTML;
+    mount.replaceChildren();
     await act(async () => {
-      // The split markup can't hydrate; React re-renders it on the client.
-      hydrateRoot(mount, <ArticleCard {...feedProps} imageHtml={imageHtml} />, {
-        onRecoverableError: () => {},
-      });
+      createRoot(mount).render(
+        <ArticleCard {...feedProps} imageHtml={imageHtml} />,
+      );
     });
 
     const card = mount.querySelector(":scope > a")!;
@@ -414,5 +461,56 @@ describe("ArticleCard image credit badge", () => {
     click(unsafe.button);
     expect(unsafe.container.querySelector(".vvp-co__credit-link")).toBeNull();
     unsafe.cleanup();
+  });
+});
+
+describe("ArticleCard click tracking", () => {
+  const clickCard = (
+    props: Partial<React.ComponentProps<typeof ArticleCard>>,
+  ) => {
+    const plausible = vi.fn();
+    window.plausible = plausible;
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => {
+      root.render(
+        <ArticleCard
+          title="Titel"
+          link="/article/"
+          date="01.10.2026"
+          {...props}
+        />,
+      );
+    });
+    const link = container.querySelector("a")!;
+    // Keep happy-dom from navigating.
+    link.addEventListener("click", (e) => e.preventDefault());
+    act(() => {
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    act(() => root.unmount());
+    container.remove();
+    delete window.plausible;
+    return plausible.mock.calls.map(([event, options]) => [
+      event,
+      options?.props,
+    ]);
+  };
+
+  it("sends Feed Click for feed cards", () => {
+    expect(clickCard({})).toEqual([["Feed Click", { source: "website" }]]);
+  });
+
+  it("sends Hero Click with the hero's mode", () => {
+    expect(
+      clickCard({ hero: true, trackingContext: "hero", heroMode: "most-read" }),
+    ).toEqual([["Hero Click", { mode: "most-read", source: "website" }]]);
+  });
+
+  it("defaults the hero's mode to context", () => {
+    expect(clickCard({ hero: true, trackingContext: "hero" })).toEqual([
+      ["Hero Click", { mode: "context", source: "website" }],
+    ]);
   });
 });

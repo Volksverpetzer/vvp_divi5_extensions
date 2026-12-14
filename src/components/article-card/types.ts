@@ -7,6 +7,17 @@ export interface ArticleCardAttrs {
   hero?: {
     innerContent?: { desktop?: { value?: "on" | "off" } };
   };
+  // Which post the card shows: the Loop's / page's ("context") or the
+  // most-read article ("mostRead"); range and maxAge only apply to the latter.
+  source?: {
+    innerContent?: { desktop?: { value?: "context" | "mostRead" } };
+  };
+  range?: {
+    innerContent?: { desktop?: { value?: string } };
+  };
+  maxAge?: {
+    innerContent?: { desktop?: { value?: string } };
+  };
 }
 
 export type ArticleCardEditProps =

@@ -382,9 +382,13 @@ namespace VVP\Divi5\ContentOverview {
     {
         use ContentOverviewTrait\RenderCallbackTrait;
 
-        // The trait reads self::YT_SHORT_MAX_SECONDS, which lives on the real
-        // ContentOverview class (stubbed above). Keep in sync with it.
+        // The trait reads these constants and the hero state, which live on
+        // the real ContentOverview class (stubbed above). Keep in sync with it.
         public const YT_SHORT_MAX_SECONDS = 180;
+        public const MAX_ITEMS_TO_SHOW    = 60;
+
+        private static ?int $rendered_hero_id = null;
+        private static bool $hero_in_feed     = false;
 
         public static function render(): string
         {
@@ -421,7 +425,7 @@ namespace VVP\Divi5\TrendingItems {
 
         public static function render(string $range = 'last7days'): string
         {
-            return self::render_list($range, true);
+            return self::render_list($range, 'any', false, true);
         }
     }
 

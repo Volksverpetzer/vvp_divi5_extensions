@@ -27,9 +27,11 @@ import { InstagramSlideshow } from "./InstagramSlideshow";
 import { PodcastBanner } from "./PodcastBanner";
 import { YouTubeBanner, type YouTubeBannerProps } from "./YouTubeBanner";
 import { trackEvent } from "../../utils/plausible";
+import { BREAKPOINTS, breakpointForWidth, hideClass } from "./responsive-items";
 import {
   ArticleCard,
   type ArticleCardProps,
+  isSplitCard,
   unwrapImageLinks,
 } from "../shared/ArticleCard";
 
@@ -49,9 +51,16 @@ const initArticleCards = () => {
         // Not `:scope > a > …`: a split card (see unwrapImageLinks) has the
         // wrapper outside the card link.
         const imageWrap = mount.querySelector(".vvp-co__feed-image-wrap");
+        const split = isSplitCard(mount);
         if (imageWrap) unwrapImageLinks(imageWrap);
         const imageHtml = imageWrap?.innerHTML;
-        hydrateRoot(mount, <ArticleCard {...props} imageHtml={imageHtml} />);
+        const card = <ArticleCard {...props} imageHtml={imageHtml} />;
+        if (split) {
+          mount.replaceChildren();
+          createRoot(mount).render(card);
+        } else {
+          hydrateRoot(mount, card);
+        }
       } catch (e) {
         console.error("Failed to parse article card props", e);
       }
@@ -161,14 +170,74 @@ const initToggles = () => {
     });
 };
 
+/**
+ * The "Mehr laden" batch size for the current viewport. Older cached markup
+ * only carries `data-co-batch-size` (desktop), so fall back to that.
+ */
+const batchSizeFor = (button: HTMLButtonElement): number => {
+  const breakpoint = breakpointForWidth(window.innerWidth);
+  const fallback = parseInt(button.dataset.coBatchSize || "", 10) || 12;
+  if (breakpoint === "desktop") return fallback;
+  const key =
+    breakpoint === "tablet" ? "coBatchSizeTablet" : "coBatchSizePhone";
+  return parseInt(button.dataset[key] || "", 10) || fallback;
+};
+
+/**
+ * Turn the per-breakpoint initial state (vvp-co--hide-<breakpoint> classes,
+ * applied by CSS media queries — see responsive-items.ts) into plain
+ * `hidden` attributes for the current breakpoint, so revealing works the
+ * same everywhere from here on.
+ */
+const materializeResponsiveHiding = (grid: HTMLElement) => {
+  const current = hideClass(breakpointForWidth(window.innerWidth));
+  const classes = BREAKPOINTS.map(hideClass);
+  grid.querySelectorAll<HTMLElement>(".vvp-co__feed-item").forEach((item) => {
+    if (item.classList.contains(current)) item.hidden = true;
+    item.classList.remove(...classes);
+  });
+};
+
 const initLoadMoreButton = (button: HTMLButtonElement) => {
   const wrapper = button.closest(".vvp-co__wrapper");
   const grid = wrapper?.querySelector<HTMLElement>(".vvp-co__feed-grid");
   if (!grid) return;
 
-  const batchSize = parseInt(button.dataset.coBatchSize || "", 10) || 12;
+  // Before the first click, CSS handles every breakpoint. After it, the
+  // hiding is plain `hidden` attributes for the breakpoint active at that
+  // moment, so a resize/rotation to a breakpoint with a larger count would
+  // leave too few items visible. Top up to the new breakpoint's count when
+  // that happens — never hide what the visitor already revealed.
+  let expanded = false;
+  let lastBreakpoint = breakpointForWidth(window.innerWidth);
+  window.addEventListener("resize", () => {
+    const breakpoint = breakpointForWidth(window.innerWidth);
+    if (!expanded || breakpoint === lastBreakpoint) return;
+    lastBreakpoint = breakpoint;
+    const items = Array.from(
+      grid.querySelectorAll<HTMLElement>(".vvp-co__feed-item"),
+    );
+    let missing =
+      batchSizeFor(button) - items.filter((item) => !item.hidden).length;
+    for (const item of items) {
+      if (missing <= 0) break;
+      if (item.hidden) {
+        item.hidden = false;
+        missing--;
+      }
+    }
+    if (!grid.querySelector(".vvp-co__feed-item[hidden]")) {
+      button.hidden = true;
+    }
+  });
 
   button.addEventListener("click", () => {
+    const batchSize = batchSizeFor(button);
+    materializeResponsiveHiding(grid);
+    button.classList.remove(...BREAKPOINTS.map(hideClass));
+    expanded = true;
+    lastBreakpoint = breakpointForWidth(window.innerWidth);
+
     // While "Nur Artikel" is active, non-article items stay CSS-hidden
     // (applyArticlesFilter) even after their `hidden` attribute is
     // removed — revealing a batch that happens to be all non-article

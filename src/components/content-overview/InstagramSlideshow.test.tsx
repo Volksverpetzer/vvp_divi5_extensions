@@ -224,6 +224,7 @@ describe("InstagramSlideshow tracking", () => {
     expect(plausible).toHaveBeenCalledTimes(1);
     expect(plausible).toHaveBeenCalledWith("pageview", {
       u: window.location.origin + "/insta/ABC",
+      props: { source: "website" },
     });
   });
 });

@@ -67,6 +67,117 @@
           }
         }
       }
+    },
+    "source": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 20,
+            "render": true,
+            "attrName": "source.innerContent",
+            "label": "Beitrag",
+            "description": "Welcher Artikel angezeigt wird. „Aus dem Kontext“: der Beitrag des Loops bzw. der Seite. „Meistgelesen“: der meistgelesene Artikel (Plausible) – nicht in einem Loop verwenden, sonst zeigt jede Karte denselben Artikel. Gibt es keine Daten, erscheint der neueste Artikel. Ein meistgelesener Aufmacher bleibt in der Inhaltsübersicht sichtbar.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/select",
+              "type": "field",
+              "props": {
+                "options": {
+                  "context": {
+                    "label": "Aus dem Kontext (Loop / Seite)"
+                  },
+                  "mostRead": {
+                    "label": "Meistgelesen"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 30,
+            "render": true,
+            "attrName": "range.innerContent",
+            "label": "Zeitraum",
+            "description": "Nur bei „Meistgelesen“: über welchen Zeitraum die Aufrufe gezählt werden.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/select",
+              "type": "field",
+              "props": {
+                "options": {
+                  "last24hours": {
+                    "label": "Letzte 24 Stunden"
+                  },
+                  "last7days": {
+                    "label": "Letzte 7 Tage"
+                  },
+                  "last30days": {
+                    "label": "Letzte 30 Tage"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "maxAge": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 40,
+            "render": true,
+            "attrName": "maxAge.innerContent",
+            "label": "Veröffentlicht innerhalb",
+            "description": "Nur bei „Meistgelesen“: nur Artikel, die in diesem Zeitraum veröffentlicht wurden.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/select",
+              "type": "field",
+              "props": {
+                "options": {
+                  "last24hours": {
+                    "label": "Letzte 24 Stunden"
+                  },
+                  "last7days": {
+                    "label": "Letzte 7 Tage"
+                  },
+                  "last30days": {
+                    "label": "Letzte 30 Tage"
+                  },
+                  "any": {
+                    "label": "Beliebig"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "usesContext": ["postId", "postType"],

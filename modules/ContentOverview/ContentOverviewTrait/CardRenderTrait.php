@@ -55,10 +55,13 @@ trait CardRenderTrait
      * @param string $image_sizes      `sizes` for the image's srcset, matching
      *                                 the grid the card sits in; '' for the
      *                                 feed (or hero) default.
+     * @param string $hero_mode        How the hero picked its post, sent with
+     *                                 its "Hero Click" (ArticleCard.tsx's
+     *                                 `heroMode`); only used on the hero.
      *
      * @return string HTML.
      */
-    private static function render_featured_card($post, bool $hero = false, string $tracking_context = 'feed', string $image_sizes = '')
+    private static function render_featured_card($post, bool $hero = false, string $tracking_context = 'feed', string $image_sizes = '', string $hero_mode = 'context')
     {
         $props = [
             'title'         => html_entity_decode(wp_strip_all_tags($post['title']['rendered'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
@@ -83,6 +86,9 @@ trait CardRenderTrait
         // cards' hydration props stay lean.
         if ($hero) {
             $props['hero'] = true;
+            if ('context' !== $hero_mode) {
+                $props['heroMode'] = $hero_mode;
+            }
         }
         if ('feed' !== $tracking_context) {
             $props['trackingContext'] = $tracking_context;

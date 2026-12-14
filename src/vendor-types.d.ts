@@ -22,6 +22,8 @@ declare module "@langchain/core/messages" {
   export type AIMessageChunk = any;
   export type BaseMessage = any;
   export type ToolMessage = any;
+  // @divi/types 1.0.15+
+  export type ToolCall = any;
 }
 declare module "@langchain/core/runnables" {
   export type RunnableConfig<_T = any> = any;
@@ -67,4 +69,31 @@ declare module "zod" {
 }
 declare module "@tinymce/tinymce-react" {
   export type Editor = any;
+  export type IAllProps = any;
+}
+// @divi/types 1.0.14+: notes drag & drop, and an augmentation of
+// @wordpress/data's registry (only valid when the module exists).
+declare module "@dnd-kit/core" {
+  export type DragEndEvent = any;
+}
+declare module "@wordpress/data" {
+  // Empty on purpose: @divi/types adds its members by declaration merging.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  export interface DataRegistry {}
+}
+// @divi/types 1.0.15+: the Map field references the Google Maps API's
+// global declarations (@types/google.maps), which it doesn't install.
+declare namespace google.maps {
+  type Geocoder = any;
+  type LatLng = any;
+  type LatLngLiteral = any;
+  type Map = any;
+  type MapOptions = any;
+  type Marker = any;
+  type MarkerOptions = any;
+  type Point = any;
+  type Size = any;
+  const GeocoderStatus: any;
+  const MapTypeId: any;
+  const event: { clearInstanceListeners: any };
 }

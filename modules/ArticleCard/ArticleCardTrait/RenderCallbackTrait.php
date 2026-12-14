@@ -17,6 +17,7 @@ use ET\Builder\FrontEnd\BlockParser\BlockParserStore;
 use ET\Builder\Packages\Module\Options\Element\ElementComponents;
 use VVP\Divi5\ArticleCard\ArticleCard;
 use VVP\Divi5\ContentOverview\ContentOverview;
+use VVP\Divi5\Trending\TrendingSource;
 
 trait RenderCallbackTrait
 {
@@ -31,14 +32,29 @@ trait RenderCallbackTrait
     {
         $parent = BlockParserStore::get_parent($block->parsed_block['id'], $block->parsed_block['storeInstance']);
 
-        $post = self::get_post_for_context($attrs, $block, $parent);
+        // Fields declared with attrName "<name>.innerContent" in module.json
+        // are stored under attrs.<name>.innerContent.<bp>.value — see PR #105.
+        $hero   = ($attrs['hero']['innerContent']['desktop']['value'] ?? 'off') === 'on';
+        $source = $attrs['source']['innerContent']['desktop']['value'] ?? 'context';
+
+        // How the post was picked: tracked with the hero's clicks. Only a
+        // "context" hero (the Loop's newest article) is left out of the
+        // Inhaltsübersicht feed; a "Meistgelesen" hero, its fallback
+        // included, stays in it.
+        $hero_mode = 'context';
+        if ('mostRead' === $source) {
+            $post = self::get_most_read_post(
+                $attrs['range']['innerContent']['desktop']['value'] ?? 'last7days',
+                $attrs['maxAge']['innerContent']['desktop']['value'] ?? 'last7days'
+            );
+            $hero_mode = null !== $post ? 'most-read' : 'newest-fallback';
+            $post    ??= self::get_newest_post();
+        } else {
+            $post = self::get_post_for_context($attrs, $block, $parent);
+        }
         if (!$post) {
             return '';
         }
-
-        // Fields declared with attrName "<name>.innerContent" in module.json
-        // are stored under attrs.<name>.innerContent.<bp>.value — see PR #105.
-        $hero = ($attrs['hero']['innerContent']['desktop']['value'] ?? 'off') === 'on';
 
         $parent_attrs = $parent->attrs ?? [];
 
@@ -63,9 +79,46 @@ trait RenderCallbackTrait
                     'orderIndex'    => $block->parsed_block['orderIndex'],
                     'storeInstance' => $block->parsed_block['storeInstance'],
                 ]),
-                ContentOverview::render_article_card($post, $hero),
+                ContentOverview::render_article_card($post, $hero, 'feed', true, '', $hero_mode),
             ],
         ]);
+    }
+
+    /**
+     * The most-read article ("Beitrag": "Meistgelesen"), or null when there
+     * is none: the first still-published article of the shared ranking, so
+     * it's the one TrendingItems' and TrendingList's "Ersten Artikel
+     * überspringen" leaves out (with the same settings).
+     *
+     * @param string $range   Ranking window ("Zeitraum").
+     * @param string $max_age Publish-date limit ("Veröffentlicht innerhalb").
+     */
+    private static function get_most_read_post(string $range, string $max_age): ?\WP_Post
+    {
+        foreach (TrendingSource::get_ranking($range, $max_age) as $post_id) {
+            $post = get_post($post_id);
+            if (ContentOverview::is_card_post($post)) {
+                return $post;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The newest published article: the most-read card's fallback, so the
+     * front page never loses its lead story when no ranking is available.
+     */
+    private static function get_newest_post(): ?\WP_Post
+    {
+        $posts = get_posts([
+            'numberposts'   => 1,
+            'post_type'     => 'post',
+            'post_status'   => 'publish',
+            'no_found_rows' => true,
+        ]);
+
+        return !empty($posts) && ContentOverview::is_card_post($posts[0]) ? $posts[0] : null;
     }
 
     /**

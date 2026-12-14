@@ -6,16 +6,19 @@ import { moduleClassnames } from "./module-classnames";
 import { ModuleScriptData } from "./module-script-data";
 import { ShareLinkApp } from "./App";
 import { safeShareUrl } from "./share-url";
-import { DEFAULT_QR_LABEL, DEFAULT_TITLE } from "./constants";
+import { isOn } from "./constants";
 
 export const ShareLinkEdit = (props: ShareLinkEditProps): ReactElement => {
   const { attrs, elements, id, name } = props;
   const a = attrs as any;
 
-  const title = a.title?.innerContent?.desktop?.value || DEFAULT_TITLE;
+  const title = a.title?.innerContent?.desktop?.value ?? "";
   const text = a.text?.innerContent?.desktop?.value ?? "";
   const url = a.url?.innerContent?.desktop?.value ?? "";
-  const qrLabel = a.qrLabel?.innerContent?.desktop?.value || DEFAULT_QR_LABEL;
+  const buttonText = a.buttonText?.innerContent?.desktop?.value ?? "";
+  const showUrl = isOn(a.showUrl?.innerContent?.desktop?.value);
+  const showQr = isOn(a.showQr?.innerContent?.desktop?.value);
+  const showBackground = isOn(a.showBackground?.innerContent?.desktop?.value);
 
   // The VB app window shows the page itself; the pathname drops `?et_fb=1`.
   const fallback = window.location.origin + window.location.pathname;
@@ -36,7 +39,10 @@ export const ShareLinkEdit = (props: ShareLinkEditProps): ReactElement => {
         title={title}
         text={text}
         url={safeShareUrl(url, fallback, window.location.origin)}
-        qrLabel={qrLabel}
+        buttonText={buttonText}
+        showUrl={showUrl}
+        showQr={showQr}
+        showBackground={showBackground}
         track={false}
       />
     </ModuleContainer>

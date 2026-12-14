@@ -45,25 +45,106 @@ class TrendingSource
     ];
 
     /**
-     * IDs of the most-read published posts in the range, most-read first.
+     * Module "Veröffentlicht innerhalb" option => maximum post age in
+     * seconds; 'any' (or anything unknown) means no limit.
+     */
+    private const MAX_AGES = [
+        'last24hours' => \DAY_IN_SECONDS,
+        'last7days'   => 7 * \DAY_IN_SECONDS,
+        'last30days'  => 30 * \DAY_IN_SECONDS,
+    ];
+
+    /**
+     * Unix timestamp a post must be published at or after for a module's
+     * "Veröffentlicht innerhalb" option, or 0 for no limit.
+     */
+    public static function published_after(string $max_age, int $now): int
+    {
+        return isset(self::MAX_AGES[$max_age]) ? $now - self::MAX_AGES[$max_age] : 0;
+    }
+
+    /** Length of the shared, cached ranking (get_ranking()). */
+    private const RANKING_SIZE = 10;
+
+    /**
+     * TTL for an empty ranking (Plausible and WPP both unavailable, or no
+     * post qualifies), so it's retried soon instead of after a full hour.
+     */
+    private const EMPTY_RANKING_TTL = 5 * \MINUTE_IN_SECONDS;
+
+    /**
+     * The most-read articles for a Zeitraum / Veröffentlicht innerhalb pair,
+     * most-read first, cached for an hour (5 minutes when empty).
      *
+     * Shared by the most-read Artikelkarte, TrendingItems and TrendingList:
+     * with the same settings they read the same cached list, so the hero's
+     * article is always the one the Trending modules' "Ersten Artikel
+     * überspringen" leaves out. Separate caches could disagree for up to an
+     * hour and show the hero twice or skip an article.
+     *
+     * Only IDs are cached. Callers re-check each post (it may have been
+     * unpublished since), and skip unpublished ones the same way, so they
+     * stay in step.
+     *
+     * @param string $range   Ranking window ("Zeitraum").
+     * @param string $max_age Publish-date limit ("Veröffentlicht innerhalb").
      * @return list<int>
      */
-    public static function get_top_post_ids(int $limit, string $range): array
+    public static function get_ranking(string $range, string $max_age): array
+    {
+        // Versioned: bump when what's cached here changes.
+        $cache_key = 'vvp_ranking_v1_' . md5("{$range}_{$max_age}");
+        $cached    = get_transient($cache_key);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $ids        = [];
+        $candidates = self::get_top_post_ids(
+            self::RANKING_SIZE * 5,
+            $range,
+            self::published_after($max_age, time())
+        );
+        foreach ($candidates as $post_id) {
+            if (count($ids) >= self::RANKING_SIZE) {
+                break;
+            }
+            // Articles only: WPP's fallback doesn't check type and status.
+            $post = get_post($post_id);
+            if (is_object($post) && 'post' === $post->post_type && 'publish' === $post->post_status) {
+                $ids[] = (int) $post_id;
+            }
+        }
+
+        set_transient($cache_key, $ids, empty($ids) ? self::EMPTY_RANKING_TTL : \HOUR_IN_SECONDS);
+
+        return $ids;
+    }
+
+    /**
+     * IDs of the most-read published posts in the range, most-read first.
+     *
+     * @param int $published_after Only posts published at or after this Unix
+     *                             timestamp (GMT); 0 for no limit. Applied
+     *                             while mapping Plausible's pages, so older
+     *                             posts don't use up the limit.
+     * @return list<int>
+     */
+    public static function get_top_post_ids(int $limit, string $range, int $published_after = 0): array
     {
         if ($limit <= 0) {
             return [];
         }
 
-        $ids = self::fetch_plausible_ids($limit, $range);
+        $ids = self::fetch_plausible_ids($limit, $range, $published_after);
 
-        return !empty($ids) ? $ids : self::fetch_wpp_ids($limit, $range);
+        return !empty($ids) ? $ids : self::fetch_wpp_ids($limit, $range, $published_after);
     }
 
     /**
      * @return list<int> [] when Plausible isn't configured or the request fails.
      */
-    private static function fetch_plausible_ids(int $limit, string $range): array
+    private static function fetch_plausible_ids(int $limit, string $range, int $published_after): array
     {
         if (!defined('VVP_PLAUSIBLE_TOKEN') || '' === (string) \VVP_PLAUSIBLE_TOKEN) {
             return [];
@@ -95,7 +176,7 @@ class TrendingSource
 
         $data = json_decode((string) wp_remote_retrieve_body($response), true);
 
-        return self::map_paths_to_post_ids(self::extract_paths($data), $limit);
+        return self::map_paths_to_post_ids(self::extract_paths($data), $limit, $published_after);
     }
 
     /**
@@ -145,13 +226,13 @@ class TrendingSource
 
     /**
      * Resolves paths to published post IDs, keeping order, dropping
-     * duplicates (e.g. a post reached via two URLs) and anything that isn't a
-     * published post.
+     * duplicates (e.g. a post reached via two URLs), anything that isn't a
+     * published post and posts published before $published_after.
      *
      * @param list<string> $paths
      * @return list<int>
      */
-    public static function map_paths_to_post_ids(array $paths, int $limit): array
+    public static function map_paths_to_post_ids(array $paths, int $limit, int $published_after = 0): array
     {
         $ids = [];
         foreach ($paths as $path) {
@@ -165,7 +246,8 @@ class TrendingSource
             }
 
             $post = get_post($post_id);
-            if ($post && 'post' === $post->post_type && 'publish' === $post->post_status) {
+            if ($post && 'post' === $post->post_type && 'publish' === $post->post_status
+                && self::is_recent_enough($post, $published_after)) {
                 $ids[] = $post_id;
             }
         }
@@ -174,22 +256,62 @@ class TrendingSource
     }
 
     /**
+     * Whether a post was published at or after $published_after (0 = always).
+     */
+    public static function is_recent_enough(\WP_Post $post, int $published_after): bool
+    {
+        if ($published_after <= 0) {
+            return true;
+        }
+
+        $published = strtotime($post->post_date_gmt . ' UTC');
+
+        return false !== $published && $published >= $published_after;
+    }
+
+    /**
      * Fallback: top post IDs via WordPress Popular Posts. [] when WPP is not active.
+     *
+     * With a publish-date limit, older posts are dropped here, so WPP is
+     * asked for as many entries as Plausible returns (PAGE_LIMIT) rather than
+     * just $limit. Like the Plausible path, this is a bounded scan: if more
+     * than PAGE_LIMIT older posts outrank every recent one, the result is
+     * short (the most-read hero then falls back to the newest article). An
+     * accepted trade-off -- one cached query an hour instead of paging
+     * through WPP's whole ranking.
      *
      * @return list<int>
      */
-    private static function fetch_wpp_ids(int $limit, string $range): array
+    private static function fetch_wpp_ids(int $limit, string $range, int $published_after): array
     {
         if (!function_exists('wpp_get_ids')) {
             return [];
         }
 
         $ids = wpp_get_ids([
-            'limit'     => $limit,
+            'limit'     => $published_after > 0 ? self::PAGE_LIMIT : $limit,
             'range'     => $range,
             'post_type' => 'post',
         ]);
+        if (!is_array($ids)) {
+            return [];
+        }
+        $ids = array_map('intval', $ids);
+        if ($published_after <= 0) {
+            return $ids;
+        }
 
-        return is_array($ids) ? array_map('intval', $ids) : [];
+        $result = [];
+        foreach ($ids as $post_id) {
+            if (count($result) >= $limit) {
+                break;
+            }
+            $post = get_post($post_id);
+            if ($post instanceof \WP_Post && self::is_recent_enough($post, $published_after)) {
+                $result[] = $post_id;
+            }
+        }
+
+        return $result;
     }
 }

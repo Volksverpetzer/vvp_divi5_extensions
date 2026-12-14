@@ -33,6 +33,12 @@ export const TrendingListEdit = (
   props: TrendingListEditProps,
 ): ReactElement => {
   const { attrs, elements, id, name } = props;
+  const a = attrs as any;
+  // Mirror RenderCallbackTrait.php: off unless explicitly "on", and trim
+  // before falling back to "Trending".
+  const showHeadline = a.showHeadline?.innerContent?.desktop?.value === "on";
+  const headlineText =
+    (a.headline?.innerContent?.desktop?.value ?? "").trim() || "Trending";
 
   return (
     <ModuleContainer
@@ -47,6 +53,9 @@ export const TrendingListEdit = (
       {elements.styleComponents({ attrName: "module" })}
 
       <div className="vvp-trending-list">
+        {showHeadline && (
+          <h2 className="vvp-tl__section-title">{headlineText}</h2>
+        )}
         <div className="vvp-tl__list">
           {PLACEHOLDER_ITEMS.map((item) => (
             <div key={item.link + item.title} className="vvp-tl__item">

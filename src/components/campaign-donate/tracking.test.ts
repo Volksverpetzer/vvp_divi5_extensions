@@ -32,7 +32,12 @@ describe("trackDonateEvent", () => {
       { amount: 12 },
     );
     expect(plausible).toHaveBeenCalledWith("Steady", {
-      props: { campaign: "xmas2026", interval: "month", amount: "12" },
+      props: {
+        campaign: "xmas2026",
+        interval: "month",
+        amount: "12",
+        source: "website",
+      },
     });
   });
 
@@ -51,6 +56,7 @@ describe("trackDonateEvent", () => {
         interval: "once",
         experiment: "btn-xmas",
         variant: "B",
+        source: "website",
       },
     });
   });

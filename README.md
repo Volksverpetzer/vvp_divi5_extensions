@@ -87,6 +87,8 @@ Renders a card grid of the most-read articles within a configurable time range, 
 **Settings (DIVI):**
 
 - Zeitraum (`range`): time window for trending data (e.g. `last7days`)
+- Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
+- Ersten Artikel überspringen (`skipFirst`, default off): leaves out the ranking's first article — with the hero Artikelkarte's Zeitraum and Veröffentlicht innerhalb, exactly the one a „Meistgelesen“ hero shows, since both read the same cached ranking (`TrendingSource::get_ranking()`).
 - Vorschaubild anzeigen (`showThumbnail`): toggle thumbnail display
 
 **Architecture:**
@@ -101,6 +103,9 @@ Renders a compact numbered list of trending article titles and authors within a 
 **Settings (DIVI):**
 
 - Zeitraum (`range`): time window for trending data (e.g. `last7days`)
+- Veröffentlicht innerhalb (`maxAge`, default `any`): only articles published within the last 24 hours, 7 or 30 days
+- Ersten Artikel überspringen (`skipFirst`, default off): leaves out the ranking's first article — with the hero Artikelkarte's Zeitraum and Veröffentlicht innerhalb, exactly the one a „Meistgelesen“ hero shows, since both read the same cached ranking (`TrendingSource::get_ranking()`).
+- Überschrift (`headline`, default „Trending“) and Überschrift anzeigen (`showHeadline`; off unless set, on in new modules): an `<h2>` above the list, styled and spaced like the front page's former Divi text heading (14px, semibold, uppercase, `#737373`, in a 38px line box directly above the list)
 
 **Architecture:**
 
@@ -132,8 +137,13 @@ Renders the current post as the same article card the Inhaltsübersicht feed use
 **Settings (DIVI):**
 
 - Als Aufmacher (Hero) anzeigen (`hero`, toggle, off by default): lead-story layout for the front page — larger title as `<h2>` and text, framed like the regular cards but without hover effect, right-aligned meta data footer, unclamped excerpt, `large` image size loaded eagerly with `fetchpriority="high"` (the hero image is usually the LCP element; feed cards keep `loading="lazy"`). Only the first hero card rendered on a page gets this layout; any further ones render as normal cards.
+- Beitrag (`source`, default `context`): `context` shows the Loop's or page's post (below); `mostRead` shows the most-read article via `TrendingSource`, ranked over Zeitraum (`range`, default `last7days`) among articles published within Veröffentlicht innerhalb (`maxAge`, default `last7days`). It takes the first article of the cached ranking that Trending Beiträge and Trending Liste share (`TrendingSource::get_ranking()`); without ranking data the card shows the newest article. Don't put a `mostRead` card in a Loop — every iteration would show the same article.
 
-**Front-page hero setup:** a Loop with query type **"Post Types" → Post**, **1 post per page**, newest first, containing one Artikelkarte with the hero toggle on. The hero card registers the post it rendered (`ContentOverview::$rendered_hero_id`), and the Inhaltsübersicht feed further down excludes exactly that post — so the feed stays duplicate-free whatever the Loop shows (e.g. a sticky post). This relies on the hero rendering before the feed, i.e. sitting above it on the page; otherwise the feed falls back to excluding the newest published post.
+Clicks on the hero send the Plausible event „Hero Click“ (not „Feed Click“) with a `mode` property: `most-read`, `newest-fallback` or `context`. Add „Hero Click“ as a custom event goal in Plausible, and `mode` as a custom property, to see it in the dashboard.
+
+**Front-page hero, most-read:** one Artikelkarte outside a Loop with Beitrag „Meistgelesen“ and the hero toggle on. A „Meistgelesen“ hero (its newest-article fallback included) stays in the Inhaltsübersicht feed, so „Das Neueste“ lists every new article; only a hero showing the Loop's or page's post is left out of the feed. To start Trending after the hero's article, turn on „Ersten Artikel überspringen“ in Trending Beiträge / Trending Liste and give them the hero's „Zeitraum“ and „Veröffentlicht innerhalb“.
+
+**Front-page hero setup (newest article):** a Loop with query type **"Post Types" → Post**, **1 post per page**, newest first, containing one Artikelkarte with the hero toggle on. The hero card registers the post it rendered (`ContentOverview::$rendered_hero_id`), and the Inhaltsübersicht feed further down excludes exactly that post — so the feed stays duplicate-free whatever the Loop shows (e.g. a sticky post). This relies on the hero rendering before the feed, i.e. sitting above it on the page; otherwise the feed falls back to excluding the newest published post.
 
 **Architecture:**
 
@@ -465,13 +475,13 @@ Values are injected by PHP as JSON into a `<script id="vvp-fact-check-search-con
 
 ### Inhaltsübersicht
 
-| Setting               | Default                                     | Description                                                                                                                                                                                                                    |
-| --------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Inhaltstypen          | all (articles, Instagram, YouTube, podcast) | Which content types appear in the feed; empty selection means "show everything" (`contentTypes`).                                                                                                                              |
-| Anzahl der Einträge   | `24`                                        | Items visible on first load, and the "Load more" batch size (`itemsToShow`, clamped 1–60).                                                                                                                                     |
-| "Mehr laden" anzeigen | on                                          | Toggles the "Load more" button (`showLoadMore`). When off, no hidden items are ever pre-rendered — only `itemsToShow`, plus the always-pinned YouTube/podcast banners if present (at most 2 extra), are rendered, all visible. |
-| Überschrift           | _(empty)_                                   | Custom text for the section heading, replacing "Das Neueste" (`headline`). Falls back to "Das Neueste" when empty.                                                                                                             |
-| Überschrift anzeigen  | on                                          | Toggles the section heading (`showHeadline`). The "Nur Artikel" filter toggle, if shown, is unaffected and still renders in the header row.                                                                                    |
+| Setting               | Default                                     | Description                                                                                                                                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inhaltstypen          | all (articles, Instagram, YouTube, podcast) | Which content types appear in the feed; empty selection means "show everything" (`contentTypes`).                                                                                                                                                                                                              |
+| Anzahl der Einträge   | `24`                                        | Items visible on first load, and the "Load more" batch size (`itemsToShow`, clamped 1–60). Responsive: tablet/phone values (empty = inherit) apply at Divi's default breakpoints (≤ 980px / ≤ 767px) via CSS classes, since the HTML is the same for every device. Up to 2× the largest value is pre-rendered. |
+| "Mehr laden" anzeigen | on                                          | Toggles the "Load more" button (`showLoadMore`). When off, no items beyond the largest `itemsToShow` are pre-rendered — only those, plus the always-pinned YouTube/podcast banners if present (at most 2 extra), are rendered, all visible.                                                                    |
+| Überschrift           | _(empty)_                                   | Custom text for the section heading, replacing "Das Neueste" (`headline`). Falls back to "Das Neueste" when empty.                                                                                                                                                                                             |
+| Überschrift anzeigen  | on                                          | Toggles the section heading (`showHeadline`). The "Nur Artikel" filter toggle, if shown, is unaffected and still renders in the header row.                                                                                                                                                                    |
 
 The "Nur Artikel" filter toggle auto-hides when `Inhaltstypen` resolves to a single content type (e.g. a podcast-only page) — there is nothing to filter. "Load more" reveals pre-rendered, initially-hidden items client-side; no AJAX endpoint is involved. API endpoints, per-source fetch caps and cache TTLs are otherwise configured via `modules/ContentOverview/ContentOverviewTrait/RenderCallbackTrait.php` and `DataFetchTrait.php`.
 
@@ -485,7 +495,7 @@ The module reads the author(s) for the current context (PublishPress Authors if 
 
 ### Trending Beiträge / Trending Liste
 
-Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts. When Plausible isn't configured, the request fails, or no result maps to a published post, they fall back to **WordPress Popular Posts** (`wpp_get_ids`). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. Results are cached for an hour (5 minutes when empty). The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
+Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). When Plausible isn't configured, the request fails, or no result maps to a published post, they fall back to **WordPress Popular Posts** (`wpp_get_ids`). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. The ranking (`TrendingSource::get_ranking()`, top 10 articles per Zeitraum / Veröffentlicht innerhalb pair) is cached for an hour (5 minutes when empty) and shared with the most-read Artikelkarte. The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
 
 Plausible is configured in `wp-config.php`:
 

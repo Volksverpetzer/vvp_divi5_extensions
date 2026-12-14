@@ -6,6 +6,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-14
+
+### Added
+
+- Artikelkarte: „Beitrag“ setting. „Meistgelesen“ shows the most-read article (Plausible, WordPress Popular Posts as fallback) instead of the Loop's or page's post, with „Zeitraum“ (how long views are counted, default 7 days) and „Veröffentlicht innerhalb“ (only articles published in the last 24 hours, 7 or 30 days, or any; default 7 days). Without ranking data it shows the newest article. For the front page: the hero shows the most-read article of the week. The Inhaltsübersicht feed („Das Neueste“) leaves out the hero's article only when the hero shows the Loop's or page's post (the newest article); a „Meistgelesen“ hero's article, its fallback included, stays in the feed.
+- Clicks on the hero Artikelkarte are tracked in Plausible as „Hero Click“ instead of „Feed Click“, with a `mode` property: `most-read`, `newest-fallback` (most-read without ranking data) or `context` (the Loop's or page's post). „Feed Click“ now counts only the feed's cards.
+- Trending Beiträge and Trending Liste: „Veröffentlicht innerhalb“ (default „Beliebig“) and „Ersten Artikel überspringen“ (default off). The most-read Artikelkarte and both modules read one shared ranking, cached for an hour, so with the hero's „Zeitraum“ and „Veröffentlicht innerhalb“ the skipped article is always the one the hero shows.
+- Trending Liste: „Überschrift“ (default „Trending“) and „Überschrift anzeigen“ (off for existing modules, on for new ones), styled like the Divi text module that sat above the list on the front page (14px, semibold, uppercase, grey, in the same 38px line box with no margin below), so that module can be removed.
+
+### Changed
+
+- Every Plausible event from the Divi modules now carries `source: "website"` (Plausible event naming convention), so events the app, crowdfunding, the audio player and the website send under the same name can be told apart. Add `source` under Site settings → Custom properties in Plausible to break down by it.
+- Faktencheck-Suche: the Plausible `search` event now sends `search_query` (formerly `query`), plus `search_source: "website"` and `search_type: "ai"`, matching the Plausible WordPress plugin's `WP Search Queries` event. The app still sends `query` until its next release, so a breakdown by search term needs both properties for now.
+- `@volksverpetzer/ui-web` 1.1.1: every badge colour reaches 4.5:1 contrast in both brands and colour schemes. The article cards' category badge uses the dark-mode text colour in dark mode, and clickable category badges get an AA-safe hover and focus (light: a 12% tint plus an underline; dark: 25% toward black).
+- Link teilen: more settings. „Überschrift (optional)“ (formerly „Titel“): left empty, no heading is shown (it used to fall back to „Teile die Aktion!“; new modules still start with that text). „Button-Text (optional)“: the copy button's label, default „Link kopieren“; a label ending in „kopieren“ keeps its first words and only that word turns into „kopiert!“ after a click, any other label crossfades into „Kopiert!“. „Link anzeigen“ (default on; off hides the link shown as text, the buttons and QR code still use it), „QR-Code anzeigen“ (default on) and „Hintergrundbox anzeigen“ (default on; off removes the box's background colour, padding and rounded corners). The „QR-Beschriftung“ setting is gone; the label is always „Scan mit dem Handy“.
+- `@volksverpetzer/design-tokens` 1.2.0 and `@volksverpetzer/ui-web` 1.1.0 (from 1.1.0 / 1.0.1): `--vvp-font-family` is now `'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif`, the house font's current name, which Divi uses since 5.20.1. The plugin still bundles no font files; the theme declares the self-hosted files under both names (vvp_wp_theme #50).
+- Dev dependencies: Storybook 11 (from 10.6), `@divi/module` 1.0.16, `@divi/module-library` 1.0.17, `@divi/types` 1.0.15 (1.0.15 needs two more type stubs in `src/vendor-types.d.ts`: LangChain's `ToolCall` and the Google Maps API's globals), `@wordpress/hooks` 5.3, `@wordpress/i18n` 7.3, Prettier 3.10.3, ESLint 10.17, Vite 8.4.3, PostCSS 8.5.35, pnpm 12.29. Storybook 11 reads component docs on the server and no longer installs the docgen plugin, which removes `glob` 13 (Dependabot alert #49) and the `minimatch` override. No change to the shipped plugin.
+
+### Fixed
+
+- Inhaltsübersicht: „Anzahl der Einträge“ now respects the tablet and phone values, for the first items shown and for each „Mehr laden“ batch; empty values inherit from the next-larger breakpoint, as in Divi. Before, phones got the desktop count (24 items in one long column). The HTML is the same for every device, so the count is applied with CSS for Divi's default breakpoints (phone ≤ 767px, tablet ≤ 980px), and „Mehr laden“ only shows where items are hidden.
+- Spenden (campaign donate): returning from Stripe Checkout after a SEPA Direct Debit donation shows the thank-you instead of an error. The debit takes days to clear, so the session wasn't paid yet; a donor had retried and ended up with two subscriptions. Needs vvp_crowdfunding#149 (`pending` from `/api/finalize-session`).
+- Article cards on the front page no longer throw React hydration errors when Image Source Control links an image's credit. On the front page ISC adds its credits to the assembled page after `the_content`, so the existing unwrap on `the_content` missed them and the credit link ended up nested in the card link, which the browser splits. The credit links inside a card's image are now also removed from the whole page's output (an output buffer started on `wp`); the credit text stays. A card that still arrives split is rendered on the client instead of hydrated, so it no longer logs a hydration error.
+- Article cards no longer log "A tree hydrated but some attributes of the server rendered HTML didn't match" for their image. Image Source Control's `captions.min.js` restyles each credit (after `DOMContentLoaded`, on load and resize), which can land between the card's `imageHtml` snapshot and React's asynchronous hydration. The image wrapper now has `suppressHydrationWarning`; React never rewrote that markup, so only the warning goes (visible in the development React build that prerelease deploys).
+
 ## [1.8.0] - 2026-12-03
 
 ### Added
@@ -194,7 +219,8 @@ First release with a maintained changelog; entries cover everything since v1.0.6
 
 - Both deploy workflows now purge the Bunny CDN cache for this plugin's assets after each deploy. Bunny previously ignored the `?ver=` cache-buster and served the plugin's JS/CSS for up to 30 days regardless of how many times it was redeployed ([#117](https://github.com/Volksverpetzer/vvp_divi5_extensions/pull/117)).
 
-[Unreleased]: https://github.com/Volksverpetzer/vvp_divi5_extensions/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/Volksverpetzer/vvp_divi5_extensions/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/Volksverpetzer/vvp_divi5_extensions/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Volksverpetzer/vvp_divi5_extensions/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Volksverpetzer/vvp_divi5_extensions/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Volksverpetzer/vvp_divi5_extensions/compare/v1.5.0...v1.6.0
