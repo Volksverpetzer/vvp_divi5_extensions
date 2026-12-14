@@ -4,7 +4,7 @@
   "description": "DIVI 5 extension for the vvp wordpress site",
   "private": true,
   "license": "GPL-2.0-or-later",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.29.0",
   "author": "Volksverpetzer",
   "engines": {
     "node": ">=24.0.0"
@@ -42,7 +42,7 @@
     "@divi/module-library": "^1.0.17",
     "@divi/types": "^1.0.15",
     "@eslint/js": "^10.0.1",
-    "@storybook/react-vite": "^11.0.3",
+    "@storybook/react-vite": "^11.0.5",
     "@testing-library/react": "^16.3.3",
     "@types/lodash": "^4.17.28",
     "@types/react": "^19.3.3",
@@ -55,7 +55,7 @@
     "@wordpress/i18n": "^7.3.0",
     "autoprefixer": "^10.7.1",
     "cspell": "^10.7.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
@@ -65,13 +65,13 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "lodash": "^4.18.1",
-    "postcss": "^8.5.34",
-    "prettier": "^3.10.2",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "^11.0.3",
+    "storybook": "^11.0.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.3",
     "vitest": "^5.1.2"
   }
 }
