@@ -6,9 +6,11 @@
    both schemes, and the dark error/on-error pair is under 3:1. Position it
    with the module's own Position settings in the builder. A button that
    hides itself on click (frontend.ts), so the reset below drops the
-   browser's button look. */
+   browser's button look. Block, so the red fills the module's box: as an
+   inline-block it sat in a line box with the page's taller line-height,
+   which left empty space above and below it inside the module. */
 .vvp-view-count {
-  display: inline-block;
+  display: block;
   margin: 0;
   border: 0;
   cursor: pointer;
