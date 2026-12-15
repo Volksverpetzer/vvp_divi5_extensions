@@ -82,6 +82,12 @@ trait CardRenderTrait
             'source'        => $post['_vvp_source'] ?? 'volksverpetzer',
         ];
         $props['external'] = self::is_external_url($props['link']);
+        // Only http(s) (or relative) category links become links, as in
+        // ArticleCard.tsx (toHttpUrl): esc_url_raw() also lets mailto:, ftp:
+        // etc. through, which React would render as a plain label.
+        if ($props['category_link'] && !self::is_web_url($props['category_link'])) {
+            $props['category_link'] = '';
+        }
         if ($props['category_link']) {
             $props['category_external'] = self::is_external_url($props['category_link']);
         }
@@ -224,6 +230,18 @@ trait CardRenderTrait
         return '<div class="vvp-co-article-mount" data-article-props="'
             . esc_attr(wp_json_encode($props))
             . '">' . $static_html . '</div>';
+    }
+
+    /**
+     * Whether a URL is http(s) or relative — what toHttpUrl() in
+     * src/utils/links.ts accepts.
+     *
+     * @param string $url URL to check.
+     */
+    private static function is_web_url(string $url): bool
+    {
+        $scheme = wp_parse_url($url, PHP_URL_SCHEME);
+        return !$scheme || in_array(strtolower($scheme), ['http', 'https'], true);
     }
 
     /**
