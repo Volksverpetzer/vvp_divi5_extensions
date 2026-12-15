@@ -24,11 +24,13 @@ export interface ArticleCardProps {
    */
   heroMode?: "most-read" | "newest-fallback" | "context";
   /**
-   * Open the card (and its category link) in a new tab. Derived from `link`
-   * when omitted; PHP passes it explicitly for hydrated cards so server and
-   * client markup can't disagree.
+   * Open the card in a new tab. Derived from `link` when omitted; PHP passes
+   * it explicitly for hydrated cards so server and client markup can't
+   * disagree.
    */
   external?: boolean;
+  /** Same as `external`, for `category_link`. */
+  category_external?: boolean;
   /**
    * Lead-story layout (e.g. the front-page hero): larger title as an <h2>
    * and an eagerly loaded, high-priority image, since it's typically the
@@ -71,15 +73,19 @@ export const unwrapImageLinks = (wrap: Element) => {
 };
 
 /**
- * Whether the parser split the server-rendered card in `mount` at a link
- * nested in its image wrapper (see unwrapImageLinks): the wrapper then no
- * longer sits in the card link. Its DOM can't match what React renders, so
- * frontend.tsx renders such a card on the client instead of hydrating it,
- * which would only fail with a hydration error and re-render anyway.
+ * Whether the server-rendered card in `mount` can't be hydrated: its root
+ * isn't the <article> React renders, or the parser split it (see
+ * unwrapImageLinks), so the image wrapper no longer sits directly in it.
+ * Since the card is no longer one link, a credit link can't split it any
+ * more; this catches page HTML cached before that change, where the card
+ * was an <a> (with or without an image). frontend.tsx renders such a card
+ * on the client instead of hydrating it, which would only fail with a
+ * hydration error and re-render anyway.
  */
 export const isSplitCard = (mount: Element) => {
+  const card = mount.querySelector(":scope > article.vvp-co__feed-card");
   const wrap = mount.querySelector(".vvp-co__feed-image-wrap");
-  return !!wrap && !wrap.parentElement?.matches("a.vvp-co__feed-card");
+  return !card || (!!wrap && wrap.parentElement !== card);
 };
 
 const PruefpunktBadge: React.FC = () => (
@@ -87,6 +93,9 @@ const PruefpunktBadge: React.FC = () => (
     Prüfpunkt
   </Badge>
 );
+
+/** The card link's name for untitled posts (CardRenderTrait.php mirrors it). */
+export const UNTITLED_LINK_LABEL = "Artikel öffnen";
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({
   title,
@@ -98,6 +107,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   image_url,
   category,
   category_link,
+  category_external,
   source = "volksverpetzer",
   trackingContext = "feed",
   heroMode = "context",
@@ -113,21 +123,6 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   // Mirrored in CardRenderTrait.php.
   const cardClass = `vvp-co__feed-card vvp-co__feed-card--article${hero ? " vvp-co__feed-card--hero show-source" : ""}`;
   const TitleTag = hero ? "h2" : "h3";
-
-  const handleCategoryClick = (e: React.SyntheticEvent) => {
-    if (!category_link) return;
-    e.preventDefault();
-    e.stopPropagation();
-    // Only ever navigate to http(s): category_link can come from remote
-    // REST data, and location.assign("javascript:…") would run in this page.
-    const target = toHttpUrl(category_link);
-    if (!target) return;
-    if (isExternalUrl(target.href)) {
-      window.open(target.href, "_blank", "noopener,noreferrer");
-    } else {
-      window.location.assign(target.href);
-    }
-  };
 
   const handleClick = () => {
     if (trackingContext === "hero") {
@@ -154,29 +149,33 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   );
   const isPruefpunkt = source === "pruefpunkt";
   // A badge on regular cards; plain text (like the Instagram card's media
-  // category) in the right-hand meta on Prüfpunkt cards. Linked either way.
-  const categoryProps: Omit<
-    React.HTMLAttributes<HTMLSpanElement>,
-    "color"
-  > = category_link
-    ? {
-        className: "vvp-co__category vvp-co__category--btn",
-        role: "button",
-        tabIndex: 0,
-        onClick: handleCategoryClick,
-        onKeyDown: (e) => {
-          if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
-            handleCategoryClick(e);
-          }
-        },
-      }
-    : { className: "vvp-co__category" };
+  // category) in the right-hand meta on Prüfpunkt cards. With an archive
+  // link it's a real <a> (the card itself is no link, see the title), laid
+  // over the card's stretched title link by CSS. Only ever http(s):
+  // category_link can come from remote REST data. The badge link carries
+  // ui-web's Badge classes itself, in Badge's order, since <Badge> renders
+  // a span.
+  const categoryUrl = category_link ? toHttpUrl(category_link) : null;
+  const categoryOpensNewTab =
+    !!categoryUrl && (category_external ?? isExternalUrl(categoryUrl.href));
+  const badgeClass = isPruefpunkt
+    ? ""
+    : "vvp-ui-badge vvp-ui-badge--primary vvp-ui-badge--size-md ";
   const categoryItem =
     category &&
-    (isPruefpunkt ? (
-      <span {...categoryProps}>{category}</span>
+    (categoryUrl ? (
+      <a
+        className={`${badgeClass}vvp-co__category vvp-co__category--btn`}
+        href={category_link}
+        target={categoryOpensNewTab ? "_blank" : undefined}
+        rel={categoryOpensNewTab ? "noopener noreferrer" : undefined}
+      >
+        {category}
+      </a>
+    ) : isPruefpunkt ? (
+      <span className="vvp-co__category">{category}</span>
     ) : (
-      <Badge color="primary" size="md" {...categoryProps}>
+      <Badge color="primary" size="md" className="vvp-co__category">
         {category}
       </Badge>
     ));
@@ -227,14 +226,14 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     </>
   );
 
+  // The card is an <article>, not one big link: the title's link is
+  // stretched over the whole card by CSS (`.vvp-co__feed-link::after`), so
+  // the card stays clickable everywhere, while the category link and the
+  // credit button inside it can be real links and buttons (HTML allows no
+  // links or buttons inside a link). The link's accessible name is then
+  // just the title, not the image credit and meta data along with it.
   return (
-    <a
-      href={link}
-      className={cardClass}
-      target={opensNewTab ? "_blank" : undefined}
-      rel={opensNewTab ? "noopener noreferrer" : undefined}
-      onClick={handleClick}
-    >
+    <article className={cardClass}>
       {image_url &&
         (imageHtml !== undefined ? (
           // The markup belongs to the server and Image Source Control, whose
@@ -263,11 +262,23 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         <ImageCreditBadge credit={image_credit} />
       )}
       <div className="vvp-co__feed-body">
-        <TitleTag className="vvp-co__feed-title">{title}</TitleTag>
+        <TitleTag className="vvp-co__feed-title">
+          <a
+            href={link}
+            className="vvp-co__feed-link"
+            target={opensNewTab ? "_blank" : undefined}
+            rel={opensNewTab ? "noopener noreferrer" : undefined}
+            // WordPress allows untitled posts; the link still needs a name.
+            aria-label={title ? undefined : UNTITLED_LINK_LABEL}
+            onClick={handleClick}
+          >
+            {title}
+          </a>
+        </TitleTag>
         {authorItem && <div className="vvp-co__feed-byline">{authorItem}</div>}
         {excerpt && <p className="vvp-co__feed-excerpt">{excerpt}</p>}
         <div className="vvp-co__feed-footer">{metaItems}</div>
       </div>
-    </a>
+    </article>
   );
 };

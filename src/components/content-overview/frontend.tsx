@@ -48,8 +48,8 @@ const initArticleCards = () => {
         // Reuse the server's image markup as-is: plugins like Image Source
         // Control wrap the <img> with its credit after PHP renders it, and
         // re-rendering the bare <img> would fail hydration and drop the credit.
-        // Not `:scope > a > …`: a split card (see unwrapImageLinks) has the
-        // wrapper outside the card link.
+        // Not `:scope > article > …`: a split card (see isSplitCard) has the
+        // wrapper elsewhere.
         const imageWrap = mount.querySelector(".vvp-co__feed-image-wrap");
         const split = isSplitCard(mount);
         if (imageWrap) unwrapImageLinks(imageWrap);

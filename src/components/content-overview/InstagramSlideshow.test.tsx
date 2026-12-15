@@ -51,7 +51,7 @@ describe("InstagramSlideshow footer", () => {
       footer.indexOf("vvp-co__feed-footer-meta"),
     );
     expect(meta).toMatch(
-      /^<span class="vvp-co__feed-footer-meta"><span class="vvp-ui-meta-text vvp-co__feed-date"[^>]*>01\.10\.2026<\/span><span class="vvp-co__feed-footer-sep" aria-hidden="true">\|<\/span><span role="button"[^>]*vvp-co__copy-link-btn/,
+      /^<span class="vvp-co__feed-footer-meta"><span class="vvp-ui-meta-text vvp-co__feed-date"[^>]*>01\.10\.2026<\/span><span class="vvp-co__feed-footer-sep" aria-hidden="true">\|<\/span><button type="button" class="vvp-co__copy-link-btn"/,
     );
   });
 });

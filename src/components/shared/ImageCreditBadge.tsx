@@ -47,27 +47,23 @@ let nextPopoverId = 0;
 const POPOVER_INSET = 8;
 const POPOVER_GAP = 4;
 
-const isActivationKey = (e: React.KeyboardEvent) =>
-  (e.key === "Enter" || e.key === " ") && !e.repeat;
-
 /**
  * Small "i" badge over the top-right corner of an article card's image —
  * the web counterpart of vvp_app's ImageCreditBadge (which sits bottom-right;
  * on the web that clashes with our featured images' white logo bar). Clicking it opens a
  * popover with the image credit (source, licence, source link).
  *
- * It sits inside the card's <a>, which allows no nested links or buttons, so
- * the controls are spans with ARIA roles (like the card's category link), and
- * every click inside is kept from following the card link. The popover only
- * renders once opened, so the server markup (CardRenderTrait.php) is just
- * the closed badge.
+ * The card is no link itself (its title link is stretched over it by CSS),
+ * so the badge is a real <button> and the source a real link, both laid
+ * over that stretched link. The popover only renders once opened, so the
+ * server markup (CardRenderTrait.php) is just the closed badge.
  */
 export const ImageCreditBadge: React.FC<{ credit: ImageCredit }> = ({
   credit,
 }) => {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLSpanElement>(null);
-  const buttonRef = React.useRef<HTMLSpanElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
   const popoverRef = React.useRef<HTMLSpanElement>(null);
   const [popoverId] = React.useState(() => `vvp-co-credit-${++nextPopoverId}`);
 
@@ -106,43 +102,23 @@ export const ImageCreditBadge: React.FC<{ credit: ImageCredit }> = ({
     };
   }, [open]);
 
-  // Keep clicks and activation keys inside the badge from reaching the card
-  // link (navigation and its Plausible click event).
-  const stop = (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const toggle = (e: React.SyntheticEvent) => {
-    stop(e);
-    setOpen((o) => !o);
-  };
-
-  // Only ever open http(s): the URL is free-form admin input that can come
+  // Only ever link http(s): the URL is free-form admin input that can come
   // from remote REST data.
   const sourceUrl = credit.source_url ? toHttpUrl(credit.source_url) : null;
-  const openSource = (e: React.SyntheticEvent) => {
-    stop(e);
-    if (sourceUrl) window.open(sourceUrl.href, "_blank", "noopener,noreferrer");
-  };
 
   return (
-    <span ref={rootRef} className="vvp-co__credit" onClick={stop}>
-      <span
+    <span ref={rootRef} className="vvp-co__credit">
+      <button
         ref={buttonRef}
+        type="button"
         className="vvp-co__credit-btn"
-        role="button"
-        tabIndex={0}
         aria-label="Bildquelle anzeigen"
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
-        onClick={toggle}
-        onKeyDown={(e) => {
-          if (isActivationKey(e)) toggle(e);
-        }}
+        onClick={() => setOpen((o) => !o)}
       >
         <InfoIcon />
-      </span>
+      </button>
       {open && (
         <span
           ref={popoverRef}
@@ -157,17 +133,14 @@ export const ImageCreditBadge: React.FC<{ credit: ImageCredit }> = ({
             <span className="vvp-co__credit-licence">{credit.licence}</span>
           )}
           {sourceUrl && (
-            <span
+            <a
               className="vvp-co__credit-link"
-              role="link"
-              tabIndex={0}
-              onClick={openSource}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.repeat) openSource(e);
-              }}
+              href={sourceUrl.href}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               {sourceUrl.href}
-            </span>
+            </a>
           )}
         </span>
       )}

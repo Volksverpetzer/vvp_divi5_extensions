@@ -64,30 +64,21 @@ export const CopyLinkButton: React.FC<CopyLinkButtonProps> = ({
       .catch(() => {});
   };
 
-  const handleClick = (e: React.SyntheticEvent) => {
-    e.preventDefault();
+  // Kept from bubbling: the Instagram card's body opens its fullscreen view
+  // on click.
+  const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     copyLink();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
-      e.preventDefault();
-      e.stopPropagation();
-      copyLink();
-    }
-  };
-
   return (
-    <span
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       className={"vvp-co__copy-link-btn" + (className ? ` ${className}` : "")}
       aria-label={copied ? "Link kopiert" : "Link kopieren"}
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
-    </span>
+    </button>
   );
 };

@@ -31,61 +31,76 @@ describe("ArticleCard link target", () => {
   });
 });
 
-describe("ArticleCard category link", () => {
-  const clickCategory = (category_link: string) => {
+describe("ArticleCard card structure", () => {
+  it("is an article whose title link is the card link", () => {
+    const html = render({ title: "Titel", link: "/article/" });
+    expect(html).toMatch(/^<article class="vvp-co__feed-card /);
+    expect(html).toContain(
+      '<h3 class="vvp-co__feed-title"><a href="/article/" class="vvp-co__feed-link">Titel</a></h3>',
+    );
+    // The only link: its accessible name is just the title.
+    expect(html.match(/<a /g)).toHaveLength(1);
+  });
+
+  it("names the link of an untitled post", () => {
+    expect(render({ title: "" })).toContain(
+      '<a href="/article/" class="vvp-co__feed-link" aria-label="Artikel öffnen"></a>',
+    );
+    expect(render({ title: "Titel" })).not.toContain("aria-label");
+  });
+
+  it("never nests links or buttons in a link", () => {
     const container = document.createElement("div");
-    document.body.appendChild(container);
-    const root = createRoot(container);
-    act(() => {
-      root.render(
-        <ArticleCard
-          title="Titel"
-          link="/article/"
-          date="01.10.2026"
-          category="Analyse"
-          category_link={category_link}
-        />,
-      );
+    container.innerHTML = render({
+      image_url: "https://example.org/image.jpg",
+      image_credit: { source: "dpa" },
+      category: "Analyse",
+      category_link: "/category/analyse/",
     });
-    act(() => {
-      container
-        .querySelector<HTMLElement>(".vvp-co__category--btn")!
-        .dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    act(() => root.unmount());
-    container.remove();
+    expect(container.querySelectorAll("a a, a button")).toHaveLength(0);
+    expect(
+      container.querySelectorAll("[role=button], [role=link]"),
+    ).toHaveLength(0);
+  });
+});
+
+describe("ArticleCard category link", () => {
+  const category = (category_link: string) => {
+    const container = document.createElement("div");
+    container.innerHTML = render({ category: "Analyse", category_link });
+    return container.querySelector(".vvp-co__category")!;
   };
 
-  let assign: ReturnType<typeof vi.spyOn>;
-  let open: ReturnType<typeof vi.spyOn>;
-  beforeEach(() => {
-    assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
-    open = vi.spyOn(window, "open").mockImplementation(() => null);
-  });
-  afterEach(() => vi.restoreAllMocks());
-
-  it("navigates internal category links in the same tab", () => {
-    clickCategory("/category/analyse/");
-    expect(assign).toHaveBeenCalledWith(
-      `${window.location.origin}/category/analyse/`,
-    );
-    expect(open).not.toHaveBeenCalled();
+  it("links internal categories in the same tab", () => {
+    const link = category("/category/analyse/");
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("/category/analyse/");
+    expect(link.hasAttribute("target")).toBe(false);
   });
 
   it("opens external category links in a new tab", () => {
-    clickCategory("https://pruefpunkt.org/category/x/");
-    expect(open).toHaveBeenCalledWith(
-      "https://pruefpunkt.org/category/x/",
-      "_blank",
-      "noopener,noreferrer",
-    );
-    expect(assign).not.toHaveBeenCalled();
+    const link = category("https://pruefpunkt.org/category/x/");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("never navigates to javascript: URLs", () => {
-    clickCategory("javascript:alert(1)");
-    expect(assign).not.toHaveBeenCalled();
-    expect(open).not.toHaveBeenCalled();
+  it("lets PHP's category_external win over the derived value", () => {
+    const container = document.createElement("div");
+    container.innerHTML = render({
+      category: "Analyse",
+      category_link: "https://volksverpetzer.de/category/analyse/",
+      category_external: false,
+    });
+    expect(
+      container.querySelector(".vvp-co__category")!.hasAttribute("target"),
+    ).toBe(false);
+  });
+
+  it("never links javascript: URLs", () => {
+    const label = category("javascript:alert(1)");
+    expect(label.tagName).toBe("SPAN");
+    expect(label.hasAttribute("href")).toBe(false);
+    expect(label.classList.contains("vvp-co__category--btn")).toBe(false);
   });
 });
 
@@ -118,7 +133,7 @@ describe("ArticleCard hero variant", () => {
 
   it("shows the image credit on the hero only (ISC's show-source)", () => {
     const hero = renderToStaticMarkup(<ArticleCard {...props} hero />);
-    expect(hero).toMatch(/<a [^>]*class="[^"]*\bshow-source\b/);
+    expect(hero).toMatch(/<article [^>]*class="[^"]*\bshow-source\b/);
     const feed = renderToStaticMarkup(<ArticleCard {...props} />);
     expect(feed).not.toContain("show-source");
   });
@@ -145,7 +160,7 @@ describe("ArticleCard byline", () => {
     expect(html).toContain(
       `</h3><div class="vvp-co__feed-byline">${authors}</div><p class="vvp-co__feed-excerpt">Auszug</p><div class="vvp-co__feed-footer">${meta}`,
     );
-    expect(html).toMatch(/4 Min\.<\/span><\/span><\/div><\/div><\/a>$/);
+    expect(html).toMatch(/4 Min\.<\/span><\/span><\/div><\/div><\/article>$/);
   });
 
   it("stacks the hero like feed cards: title, authors, excerpt, meta footer", () => {
@@ -163,12 +178,12 @@ describe("ArticleCard byline", () => {
     expect(html).toContain(`<div class="vvp-co__feed-footer">${meta}`);
   });
 
-  it("renders a linked category as a focusable badge button", () => {
+  it("renders a linked category as a badge link", () => {
     const html = renderToStaticMarkup(
       <ArticleCard {...props} category_link="/category/analyse/" />,
     );
     expect(html).toContain(
-      '<span class="vvp-ui-badge vvp-ui-badge--primary vvp-ui-badge--size-md vvp-co__category vvp-co__category--btn" role="button" tabindex="0">Analyse</span>',
+      '<a class="vvp-ui-badge vvp-ui-badge--primary vvp-ui-badge--size-md vvp-co__category vvp-co__category--btn" href="/category/analyse/">Analyse</a>',
     );
   });
 
@@ -191,7 +206,7 @@ describe("ArticleCard byline", () => {
       />,
     );
     expect(html).toContain(
-      '<div class="vvp-co__feed-footer"><span class="vvp-ui-badge vvp-ui-badge--pruefpunkt vvp-ui-badge--size-md">Prüfpunkt</span><span class="vvp-co__feed-footer-meta"><span class="vvp-co__category vvp-co__category--btn" role="button" tabindex="0">Analyse</span><span class="vvp-co__feed-footer-sep" aria-hidden="true">|</span><span class="vvp-ui-meta-text vvp-co__feed-date">01.10.2026</span>',
+      '<div class="vvp-co__feed-footer"><span class="vvp-ui-badge vvp-ui-badge--pruefpunkt vvp-ui-badge--size-md">Prüfpunkt</span><span class="vvp-co__feed-footer-meta"><a class="vvp-co__category vvp-co__category--btn" href="https://pruefpunkt.org/category/analyse/" target="_blank" rel="noopener noreferrer">Analyse</a><span class="vvp-co__feed-footer-sep" aria-hidden="true">|</span><span class="vvp-ui-meta-text vvp-co__feed-date">01.10.2026</span>',
     );
     expect(html).not.toContain("vvp-ui-badge--primary");
   });
@@ -217,7 +232,7 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     document.body.appendChild(mount);
 
     const imageHtml = mount.querySelector(
-      ":scope > a > .vvp-co__feed-image-wrap",
+      ":scope > article > .vvp-co__feed-image-wrap",
     )!.innerHTML;
     const errors: unknown[] = [];
     await act(async () => {
@@ -241,7 +256,7 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     document.body.appendChild(mount);
 
     const imageHtml = mount.querySelector(
-      ":scope > a > .vvp-co__feed-image-wrap",
+      ":scope > article > .vvp-co__feed-image-wrap",
     )!.innerHTML;
     // ISC's captions.min.js positions each credit with inline styles
     // (100 ms after DOMContentLoaded, on load, on resize and from a
@@ -276,21 +291,18 @@ describe("ArticleCard hydration with rewritten image markup", () => {
   });
 
   it("restores a card the parser split at a linked credit", async () => {
-    // How the HTML parser reads a card whose credit links to its source
-    // (parse5, per the spec): the card link ends before the image wrapper,
-    // a copy of it wraps the image, and the credit link moved out of the
-    // credit.
-    // A feed card: the hero also renders a preload <link> before the card.
+    // Page HTML cached from before the card was an <article>: a card link
+    // around everything, which the HTML parser (parse5, per the spec) split
+    // at a credit linking to its source: the card link ends before the
+    // image wrapper, a copy of it wraps the image, and the credit link
+    // moved out of the credit.
     const feedProps = { ...props, hero: false };
     const mount = document.createElement("div");
-    mount.innerHTML = renderToStaticMarkup(
-      <ArticleCard {...feedProps} />,
-    ).replace(
-      /^(<a [^>]*>)<div class="vvp-co__feed-image-wrap">(<img[^>]*>)<\/div>(.*)<\/a>$/,
-      '$1</a><div class="vvp-co__feed-image-wrap">$1<span class="isc-source">$2<span class="isc-source-text">© </span></span></a><a href="https://example.org/source">dpa</a></div>$3',
-    );
+    mount.innerHTML =
+      '<a href="/article/" class="vvp-co__feed-card vvp-co__feed-card--article"></a>' +
+      '<div class="vvp-co__feed-image-wrap"><a href="/article/" class="vvp-co__feed-card vvp-co__feed-card--article"><span class="isc-source"><img src="https://example.org/image.jpg" alt="Titel" class="vvp-co__feed-image"><span class="isc-source-text">© </span></span></a><a href="https://example.org/source">dpa</a></div>' +
+      '<div class="vvp-co__feed-body"><h3 class="vvp-co__feed-title">Titel</h3></div>';
     document.body.appendChild(mount);
-    expect(mount.querySelectorAll(":scope > a")).toHaveLength(1);
     expect(isSplitCard(mount)).toBe(true);
 
     const wrap = mount.querySelector(".vvp-co__feed-image-wrap")!;
@@ -308,14 +320,29 @@ describe("ArticleCard hydration with rewritten image markup", () => {
       );
     });
 
-    const card = mount.querySelector(":scope > a")!;
+    const card = mount.querySelector(":scope > article")!;
     expect(mount.children).toHaveLength(1);
     expect(card.querySelector(".vvp-co__feed-title")?.textContent).toBe(
       "Titel",
     );
     expect(card.querySelector(".isc-source-text")?.textContent).toBe("© dpa");
-    expect(card.querySelector("a")).toBeNull();
+    expect(card.querySelectorAll("a")).toHaveLength(1);
     mount.remove();
+  });
+
+  it("doesn't hydrate cached link-root cards, with or without an image", () => {
+    const mount = document.createElement("div");
+    mount.innerHTML =
+      '<a href="/article/" class="vvp-co__feed-card vvp-co__feed-card--article"><div class="vvp-co__feed-body"><h3 class="vvp-co__feed-title">Titel</h3></div></a>';
+    expect(isSplitCard(mount)).toBe(true);
+  });
+
+  it("hydrates an intact card without an image", () => {
+    const mount = document.createElement("div");
+    mount.innerHTML = renderToStaticMarkup(
+      <ArticleCard {...props} hero={false} image_url={undefined} />,
+    );
+    expect(isSplitCard(mount)).toBe(false);
   });
 
   it("leaves unlinked image markup as it is", () => {
@@ -343,10 +370,10 @@ describe("ArticleCard image credit badge", () => {
 
   // CardRenderTrait.php's $credit_html (with INFO_ICON_SVG), verbatim.
   const PHP_BADGE =
-    '<span class="vvp-co__credit"><span class="vvp-co__credit-btn" role="button" tabindex="0" aria-label="Bildquelle anzeigen" aria-expanded="false">' +
+    '<span class="vvp-co__credit"><button type="button" class="vvp-co__credit-btn" aria-label="Bildquelle anzeigen" aria-expanded="false">' +
     '<svg aria-hidden="true" focusable="false" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
     '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>' +
-    "</span></span>";
+    "</button></span>";
 
   it("renders the same closed badge as PHP, right after the image", () => {
     const html = renderToStaticMarkup(<ArticleCard {...props} />);
@@ -390,19 +417,17 @@ describe("ArticleCard image credit badge", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("opens the credit without following the card link", () => {
+  it("opens the credit, outside the card link", () => {
     const { container, button, cleanup } = mountCard();
-    const event = click(button);
+    expect(button.closest("a")).toBeNull();
+    click(button);
 
-    expect(event.defaultPrevented).toBe(true);
     expect(button.getAttribute("aria-expanded")).toBe("true");
     const popover = container.querySelector(".vvp-co__credit-popover")!;
     expect(button.getAttribute("aria-controls")).toBe(popover.id);
     expect(popover.textContent).toContain("dpa / Max Muster");
     expect(popover.textContent).toContain("CC BY 2.0");
-
-    // Clicks on the popover's text don't follow the card link either.
-    expect(click(popover).defaultPrevented).toBe(true);
+    expect(popover.closest("a")).toBeNull();
     cleanup();
   });
 
@@ -442,16 +467,14 @@ describe("ArticleCard image credit badge", () => {
     cleanup();
   });
 
-  it("opens the source link in a new tab, only for http(s) URLs", () => {
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+  it("links the source in a new tab, only for http(s) URLs", () => {
     const { container, button, cleanup } = mountCard();
     click(button);
-    click(container.querySelector(".vvp-co__credit-link")!);
-    expect(open).toHaveBeenCalledWith(
-      "https://example.org/source",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    const link = container.querySelector(".vvp-co__credit-link")!;
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("https://example.org/source");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     cleanup();
 
     const unsafe = mountCard({
@@ -483,7 +506,7 @@ describe("ArticleCard click tracking", () => {
         />,
       );
     });
-    const link = container.querySelector("a")!;
+    const link = container.querySelector("a.vvp-co__feed-link")!;
     // Keep happy-dom from navigating.
     link.addEventListener("click", (e) => e.preventDefault());
     act(() => {

@@ -50,6 +50,24 @@ export const Playground: Story = {
 };
 
 /**
+ * With a linked category and an image credit: the card's interactive parts
+ * besides its (title) link — a category link and the credit button, which
+ * opens a popover with a source link. All three are separate tab stops.
+ */
+export const WithLinks: Story = {
+  args: {
+    ...FEED_ARTICLES[0],
+    author: "Minka Fellstein",
+    category_link: "/category/fell-check/",
+    image_credit: {
+      source: "Katzenfoto-Archiv / Minka Fellstein",
+      source_url: "https://example.org/katzenfoto",
+      licence: "CC BY 2.0",
+    },
+  },
+};
+
+/**
  * Lead-story variant (Artikelkarte's "Als Aufmacher" toggle), at roughly
  * the front-page hero's width.
  */

@@ -22,8 +22,10 @@
   margin-right: var(--vvp-spacing-sm, 8px);
 }
 
-/* Feed card base */
+/* Feed card base. Positioned: the title link's ::after, the credit badge
+   row and the category link are laid out against it. */
 .vvp-co__feed-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -108,6 +110,43 @@
   overflow: hidden;
   transition: color 0.15s ease;
   padding-bottom: 0;
+}
+
+/* The title's link is the card's link (ArticleCard.tsx): its ::after covers
+   the whole card, so a click anywhere on it opens the article, while the
+   category link and the credit button (z-index 2) stay above it. The
+   title's own overflow: hidden (line clamp) doesn't clip it: it's laid out
+   against the card, not the title. The focus ring: see below. */
+.vvp-co__feed-link,
+.vvp-co__feed-link:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vvp-co__feed-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.vvp-co__feed-link:focus-visible {
+  outline: 2px solid var(--vvp-link-text, var(--vvp-primary, #1b7194));
+  outline-offset: 2px;
+}
+
+/* Where :has() works, the ring goes on the card instead, as when the whole
+   card was the link. Elsewhere (e.g. Firefox < 121) the title link keeps
+   its own ring above. */
+@supports selector(:has(*)) {
+  .vvp-co__feed-link:focus-visible {
+    outline: none;
+  }
+
+  .vvp-co__feed-card:has(.vvp-co__feed-link:focus-visible) {
+    outline: 2px solid var(--vvp-link-text, var(--vvp-primary, #1b7194));
+    outline-offset: 2px;
+  }
 }
 
 .vvp-co__feed-excerpt {
@@ -218,6 +257,14 @@
   color: var(--vvp-link-text, #4a9cc7);
 }
 
+/* The linked category (an <a>, badge or plain text) sits above the card's
+   stretched title link. */
+.vvp-co__feed-footer .vvp-co__category--btn {
+  position: relative;
+  z-index: 2;
+  text-decoration: none;
+}
+
 .vvp-co__feed-footer .vvp-ui-badge.vvp-co__category--btn {
   cursor: pointer;
 }
@@ -269,6 +316,10 @@
    are the same tokens @volksverpetzer/ui-web's outline Button hovers with
    (see .vvp-ui-btn--outline in Button.css). */
 .vvp-co__copy-link-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -283,6 +334,11 @@
   transition:
     color 0.15s ease,
     background 0.15s ease;
+}
+
+.vvp-co__copy-link-btn:focus-visible {
+  outline: 2px solid var(--vvp-link-text, var(--vvp-primary, #1b7194));
+  outline-offset: 2px;
 }
 
 .vvp-co__copy-link-btn:hover {
@@ -367,17 +423,15 @@
    card's markup and is laid over the top of the card, so it takes no room.
    The row spans the card (less the insets), so the popover can be capped at
    its width; the row itself lets clicks through to the card, only the badge
-   and popover catch them. */
-.vvp-co__feed-card:has(> .vvp-co__credit) {
-  position: relative;
-}
-
+   and popover catch them. Above the card's stretched title link. */
 .vvp-co__credit {
   position: absolute;
   top: var(--vvp-spacing-sm, 8px);
   right: var(--vvp-spacing-sm, 8px);
   left: var(--vvp-spacing-sm, 8px);
-  z-index: 1;
+  /* Above the category link (2), which comes later in the DOM: an open
+     popover can reach down to the footer. */
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   height: 28px;
@@ -386,6 +440,10 @@
 }
 
 .vvp-co__credit-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
