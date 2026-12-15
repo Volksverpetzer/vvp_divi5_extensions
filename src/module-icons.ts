@@ -10,6 +10,7 @@ import * as ctaBoxIcon from "./icons/cta-box";
 import * as shareLinkIcon from "./icons/share-link";
 import * as audioEmbedIcon from "./icons/audio-embed";
 import * as articleCardIcon from "./icons/article-card";
+import * as viewCountIcon from "./icons/view-count";
 
 // Add module icons to the icon library.
 addFilter("divi.iconLibrary.icon.map", "vvp/divi5", (icons) => {
@@ -26,5 +27,6 @@ addFilter("divi.iconLibrary.icon.map", "vvp/divi5", (icons) => {
     [shareLinkIcon.name]: shareLinkIcon,
     [audioEmbedIcon.name]: audioEmbedIcon,
     [articleCardIcon.name]: articleCardIcon,
+    [viewCountIcon.name]: viewCountIcon,
   };
 });

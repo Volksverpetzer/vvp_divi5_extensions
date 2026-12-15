@@ -1,0 +1,52 @@
+/* View count — frontend styles */
+@import "../../styles/vvp-tokens.css";
+
+/* A solid red pill with white text: 5.62:1 (the old #ff4136 was 3.46:1).
+   Fixed rather than the scheme's tokens: it sits on the article image in
+   both schemes, and the dark error/on-error pair is under 3:1. Position it
+   with the module's own Position settings in the builder. A button that
+   hides itself on click (frontend.ts), so the reset below drops the
+   browser's button look. */
+.vvp-view-count {
+  display: inline-block;
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+  padding: 0 var(--vvp-spacing-md, 10px);
+  border-radius: var(--vvp-radius-xs, 4px);
+  background: #c62828;
+  color: #fff;
+  font-family: var(--vvp-font-family, inherit);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.vvp-view-count:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px #c62828;
+}
+
+.vvp-view-count[hidden] {
+  display: none;
+}
+
+/* Read out as "Aufrufe: 4.812, ausblenden"; visible text is just the number. */
+.vvp-view-count__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .vvp-view-count {
+    padding: 0 var(--vvp-spacing-sm, 8px);
+    font-size: 13px;
+  }
+}

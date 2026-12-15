@@ -24,6 +24,7 @@ use VVP\Divi5\CtaBox\CtaBox;
 use VVP\Divi5\ShareLink\ShareLink;
 use VVP\Divi5\AudioEmbed\AudioEmbed;
 use VVP\Divi5\ArticleCard\ArticleCard;
+use VVP\Divi5\ViewCount\ViewCount;
 
 add_action(
     'divi_module_library_modules_dependency_tree',
@@ -40,5 +41,6 @@ add_action(
         $dependency_tree->add_dependency(new ShareLink());
         $dependency_tree->add_dependency(new AudioEmbed());
         $dependency_tree->add_dependency(new ArticleCard());
+        $dependency_tree->add_dependency(new ViewCount());
     }
 );

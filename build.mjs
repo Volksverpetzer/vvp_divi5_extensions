@@ -111,6 +111,10 @@ const frontends = [
     name: "audio-embed-frontend",
     entry: "./src/components/audio-embed/frontend.tsx",
   },
+  {
+    name: "view-count-frontend",
+    entry: "./src/components/view-count/frontend.ts",
+  },
 ];
 
 for (const dir of ["./scripts", "./styles"]) {

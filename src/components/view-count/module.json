@@ -1,0 +1,102 @@
+{
+  "name": "vvp/view-count",
+  "d4Shortcode": "",
+  "title": "Aufrufe",
+  "titles": "Aufrufe",
+  "moduleIcon": "vvp/view-count-icon",
+  "moduleClassName": "view_count",
+  "moduleOrderClassName": "view_count",
+  "category": "module",
+  "attributes": {
+    "module": {
+      "type": "object",
+      "selector": "{{selector}}",
+      "styleProps": {
+        "border": {
+          "important": true
+        }
+      },
+      "settings": {
+        "meta": {
+          "adminLabel": {}
+        },
+        "advanced": {
+          "link": {},
+          "text": {},
+          "htmlAttributes": {}
+        },
+        "decoration": {
+          "attributes": {},
+          "background": {},
+          "sizing": {},
+          "spacing": {},
+          "border": {},
+          "boxShadow": {},
+          "filters": {},
+          "transform": {},
+          "animation": {},
+          "overflow": {},
+          "disabledOn": {},
+          "transition": {},
+          "position": {},
+          "zIndex": {},
+          "scroll": {},
+          "sticky": {}
+        }
+      }
+    },
+    "minViews": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 10,
+            "render": true,
+            "attrName": "minViews.innerContent",
+            "label": "Mindestanzahl Aufrufe",
+            "description": "Unter dieser Zahl bleibt die Anzeige verborgen. 0: immer anzeigen, sobald es Aufrufe gibt.",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    },
+    "statsUrl": {
+      "type": "object",
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 20,
+            "render": true,
+            "attrName": "statsUrl.innerContent",
+            "label": "Statistik-URL (optional)",
+            "description": "Basis-URL des Plausible-Proxys, gefolgt vom Seitenpfad. Leer lassen für den Standard (https://volksverpetzer-app.de/proxy/stats).",
+            "features": {
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "component": {
+              "name": "divi/text",
+              "type": "field"
+            }
+          }
+        }
+      }
+    }
+  },
+  "settings": {
+    "content": "auto",
+    "design": "auto",
+    "advanced": "auto"
+  }
+}
