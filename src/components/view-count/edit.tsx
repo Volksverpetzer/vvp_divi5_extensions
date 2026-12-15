@@ -29,6 +29,7 @@ export const ViewCountEdit = (props: ViewCountEditProps): ReactElement => {
         <span className="vvp-view-count__value">
           {formatCount(SAMPLE_COUNT)}
         </span>
+        <span className="vvp-view-count__label">, ausblenden</span>
       </div>
     </ModuleContainer>
   );

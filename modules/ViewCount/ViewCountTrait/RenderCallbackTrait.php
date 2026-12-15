@@ -92,17 +92,20 @@ trait RenderCallbackTrait
         $stats_url = self::resolve_stats_url($attrs['statsUrl']['innerContent']['desktop']['value'] ?? '');
         $min_views = max(0, (int) ($attrs['minViews']['innerContent']['desktop']['value'] ?? 0));
 
-        // The label is for screen readers; sighted readers see the bare number
-        // on the pill, as before. The number span stays empty until the
+        // A button, so the pill can be dismissed by click, Enter or Space,
+        // as the old Code module's click-to-hide. The labels are for screen
+        // readers ("Aufrufe: 4.812, ausblenden"); sighted readers see the bare
+        // number, and the title on hover. The number stays empty until the
         // script fills it.
-        $html = '<div class="vvp-view-count"'
+        $html = '<button type="button" class="vvp-view-count" title="Ausblenden"'
             . ' data-stats-url="' . esc_url($stats_url) . '"'
             . ' data-path="' . esc_attr($path) . '"'
             . ' data-min-views="' . esc_attr((string) $min_views) . '"'
             . ' hidden>'
             . '<span class="vvp-view-count__label">Aufrufe: </span>'
             . '<span class="vvp-view-count__value"></span>'
-            . '</div>';
+            . '<span class="vvp-view-count__label">, ausblenden</span>'
+            . '</button>';
 
         $parent       = BlockParserStore::get_parent($block->parsed_block['id'], $block->parsed_block['storeInstance']);
         $parent_attrs = $parent->attrs ?? [];

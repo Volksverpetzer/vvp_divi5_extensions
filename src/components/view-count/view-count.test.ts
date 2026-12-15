@@ -57,13 +57,14 @@ describe("parseCount / parseMinViews / shouldShow / formatCount", () => {
 
 describe("initViewCount", () => {
   const pill = (attrs: Record<string, string> = {}) => {
-    const el = document.createElement("div");
+    const el = document.createElement("button");
+    el.type = "button";
     el.className = "vvp-view-count";
     el.hidden = true;
     el.dataset.path = "/aktuelles/slug/";
     Object.assign(el.dataset, attrs);
     el.innerHTML =
-      '<span class="vvp-view-count__label">Aufrufe: </span><span class="vvp-view-count__value"></span>';
+      '<span class="vvp-view-count__label">Aufrufe: </span><span class="vvp-view-count__value"></span><span class="vvp-view-count__label">, ausblenden</span>';
     return el;
   };
   const respond = (body: unknown, ok = true) =>
@@ -80,7 +81,16 @@ describe("initViewCount", () => {
       `${DEFAULT_STATS_URL}/aktuelles/slug/`,
     );
     expect(el.hidden).toBe(false);
-    expect(el.textContent).toBe("Aufrufe: 4.812");
+    expect(el.textContent).toBe("Aufrufe: 4.812, ausblenden");
+  });
+
+  it("hides again on click (Enter and Space click a button too)", async () => {
+    vi.stubGlobal("fetch", respond({ pageviews: 4812 }));
+    const el = pill();
+    await initViewCount(el);
+    expect(el.hidden).toBe(false);
+    el.click();
+    expect(el.hidden).toBe(true);
   });
 
   it("stays hidden under the minimum, on errors and on zero views", async () => {

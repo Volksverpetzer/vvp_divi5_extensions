@@ -30,6 +30,10 @@ export const initViewCount = async (el: HTMLElement): Promise<void> => {
   if (!shouldShow(count, parseMinViews(el.dataset.minViews))) return;
   value.textContent = formatCount(count as number);
   el.hidden = false;
+  // Click to hide, like the old counter; it covers part of the image.
+  el.addEventListener("click", () => {
+    el.hidden = true;
+  });
 };
 
 const initAll = () => {
