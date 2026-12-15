@@ -73,17 +73,19 @@ export const unwrapImageLinks = (wrap: Element) => {
 };
 
 /**
- * Whether the server-rendered card in `mount` was split by the parser (see
- * unwrapImageLinks): the image wrapper then no longer sits directly in the
- * card. Since the card is no longer one link, a credit link can't split it
- * any more; this still catches page HTML cached before that change, where
- * the card was an <a>. Its DOM can't match what React renders, so
- * frontend.tsx renders such a card on the client instead of hydrating it,
- * which would only fail with a hydration error and re-render anyway.
+ * Whether the server-rendered card in `mount` can't be hydrated: its root
+ * isn't the <article> React renders, or the parser split it (see
+ * unwrapImageLinks), so the image wrapper no longer sits directly in it.
+ * Since the card is no longer one link, a credit link can't split it any
+ * more; this catches page HTML cached before that change, where the card
+ * was an <a> (with or without an image). frontend.tsx renders such a card
+ * on the client instead of hydrating it, which would only fail with a
+ * hydration error and re-render anyway.
  */
 export const isSplitCard = (mount: Element) => {
+  const card = mount.querySelector(":scope > article.vvp-co__feed-card");
   const wrap = mount.querySelector(".vvp-co__feed-image-wrap");
-  return !!wrap && !wrap.parentElement?.matches("article.vvp-co__feed-card");
+  return !card || (!!wrap && wrap.parentElement !== card);
 };
 
 const PruefpunktBadge: React.FC = () => (

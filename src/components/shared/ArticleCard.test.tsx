@@ -323,6 +323,21 @@ describe("ArticleCard hydration with rewritten image markup", () => {
     mount.remove();
   });
 
+  it("doesn't hydrate cached link-root cards, with or without an image", () => {
+    const mount = document.createElement("div");
+    mount.innerHTML =
+      '<a href="/article/" class="vvp-co__feed-card vvp-co__feed-card--article"><div class="vvp-co__feed-body"><h3 class="vvp-co__feed-title">Titel</h3></div></a>';
+    expect(isSplitCard(mount)).toBe(true);
+  });
+
+  it("hydrates an intact card without an image", () => {
+    const mount = document.createElement("div");
+    mount.innerHTML = renderToStaticMarkup(
+      <ArticleCard {...props} hero={false} image_url={undefined} />,
+    );
+    expect(isSplitCard(mount)).toBe(false);
+  });
+
   it("leaves unlinked image markup as it is", () => {
     const wrap = document.createElement("div");
     wrap.innerHTML =
