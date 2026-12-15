@@ -219,7 +219,11 @@ trait CardRenderTrait
             . $credit_html
             . '<div class="vvp-co__feed-body">'
             .   '<' . $title_tag . ' class="vvp-co__feed-title">'
-            .     '<a href="' . esc_url($props['link']) . '" class="vvp-co__feed-link"' . $target_attrs . '>' . esc_html($props['title']) . '</a>'
+            // WordPress allows untitled posts; the link still needs a name
+            // (UNTITLED_LINK_LABEL in ArticleCard.tsx).
+            .     '<a href="' . esc_url($props['link']) . '" class="vvp-co__feed-link"' . $target_attrs
+            .     ('' === $props['title'] ? ' aria-label="Artikel öffnen"' : '')
+            .     '>' . esc_html($props['title']) . '</a>'
             .   '</' . $title_tag . '>'
             .   $byline_html
             .   $excerpt_html

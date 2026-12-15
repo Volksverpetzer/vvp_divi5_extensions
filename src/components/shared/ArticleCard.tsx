@@ -94,6 +94,9 @@ const PruefpunktBadge: React.FC = () => (
   </Badge>
 );
 
+/** The card link's name for untitled posts (CardRenderTrait.php mirrors it). */
+export const UNTITLED_LINK_LABEL = "Artikel öffnen";
+
 export const ArticleCard: React.FC<ArticleCardProps> = ({
   title,
   excerpt,
@@ -265,6 +268,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             className="vvp-co__feed-link"
             target={opensNewTab ? "_blank" : undefined}
             rel={opensNewTab ? "noopener noreferrer" : undefined}
+            // WordPress allows untitled posts; the link still needs a name.
+            aria-label={title ? undefined : UNTITLED_LINK_LABEL}
             onClick={handleClick}
           >
             {title}

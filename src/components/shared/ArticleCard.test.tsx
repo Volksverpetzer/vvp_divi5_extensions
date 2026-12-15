@@ -42,6 +42,13 @@ describe("ArticleCard card structure", () => {
     expect(html.match(/<a /g)).toHaveLength(1);
   });
 
+  it("names the link of an untitled post", () => {
+    expect(render({ title: "" })).toContain(
+      '<a href="/article/" class="vvp-co__feed-link" aria-label="Artikel öffnen"></a>',
+    );
+    expect(render({ title: "Titel" })).not.toContain("aria-label");
+  });
+
   it("never nests links or buttons in a link", () => {
     const container = document.createElement("div");
     container.innerHTML = render({
