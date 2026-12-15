@@ -82,6 +82,9 @@ trait CardRenderTrait
             'source'        => $post['_vvp_source'] ?? 'volksverpetzer',
         ];
         $props['external'] = self::is_external_url($props['link']);
+        if ($props['category_link']) {
+            $props['category_external'] = self::is_external_url($props['category_link']);
+        }
         // Only set when they differ from ArticleCard.tsx's defaults, so feed
         // cards' hydration props stay lean.
         if ($hero) {
@@ -129,15 +132,21 @@ trait CardRenderTrait
         // The category: a ui-web <Badge variant="primary" size="md"> on the
         // left of regular cards; on Prüfpunkt cards (whose left side holds the
         // Prüfpunkt badge) plain text in front of the date, followed by a
-        // separator. Classes come first, then role/tabindex, as React renders
-        // `categoryProps` in ArticleCard.tsx.
+        // separator. With an archive link it's a real <a> (the card itself
+        // is no link, see $static_html), external ones in a new tab.
+        // Mirrors `categoryItem` in ArticleCard.tsx.
         $category_html = '';
         if ($props['category']) {
             $category_class = ($is_pruefpunkt ? '' : 'vvp-ui-badge vvp-ui-badge--primary vvp-ui-badge--size-md ')
-                . 'vvp-co__category' . ($props['category_link'] ? ' vvp-co__category--btn' : '');
-            $category_html = '<span class="' . $category_class . '"'
-                . ($props['category_link'] ? ' role="button" tabindex="0"' : '')
-                . '>' . esc_html($props['category']) . '</span>';
+                . 'vvp-co__category';
+            if ($props['category_link']) {
+                $category_html = '<a class="' . $category_class . ' vvp-co__category--btn"'
+                    . ' href="' . esc_url($props['category_link']) . '"'
+                    . ($props['category_external'] ? ' target="_blank" rel="noopener noreferrer"' : '')
+                    . '>' . esc_html($props['category']) . '</a>';
+            } else {
+                $category_html = '<span class="' . $category_class . '">' . esc_html($props['category']) . '</span>';
+            }
         }
         $badge_category_html = $is_pruefpunkt ? '' : $category_html;
         $meta_category_html  = $is_pruefpunkt && $category_html
@@ -184,28 +193,33 @@ trait CardRenderTrait
         $card_class = 'vvp-co__feed-card vvp-co__feed-card--article' . ($hero ? ' vvp-co__feed-card--hero show-source' : '');
         $title_tag  = $hero ? 'h2' : 'h3';
 
-        // The image credit badge (ArticleCard.tsx's `creditBadge`): sits
-        // right after the image wrapper and is laid over the image's
-        // top-right corner by CSS. Its popover only exists once opened,
-        // on the client.
+        // The image credit badge (ImageCreditBadge.tsx): sits right after the
+        // image wrapper and is laid over the image's top-right corner by CSS.
+        // Its popover only exists once opened, on the client.
         $credit_html = $image_credit
             ? '<span class="vvp-co__credit">'
-            .   '<span class="vvp-co__credit-btn" role="button" tabindex="0" aria-label="Bildquelle anzeigen" aria-expanded="false">'
+            .   '<button type="button" class="vvp-co__credit-btn" aria-label="Bildquelle anzeigen" aria-expanded="false">'
             .     self::INFO_ICON_SVG
-            .   '</span>'
+            .   '</button>'
             . '</span>'
             : '';
 
-        $static_html = '<a href="' . esc_url($props['link']) . '" class="' . $card_class . '"' . $target_attrs . '>'
+        // The card is an <article>, not one big link: the title's link is
+        // stretched over the whole card by CSS, so the category link and the
+        // credit button can be real links and buttons, and the link's name
+        // is just the title. Mirrors ArticleCard.tsx.
+        $static_html = '<article class="' . $card_class . '">'
             . $image_html
             . $credit_html
             . '<div class="vvp-co__feed-body">'
-            .   '<' . $title_tag . ' class="vvp-co__feed-title">' . esc_html($props['title']) . '</' . $title_tag . '>'
+            .   '<' . $title_tag . ' class="vvp-co__feed-title">'
+            .     '<a href="' . esc_url($props['link']) . '" class="vvp-co__feed-link"' . $target_attrs . '>' . esc_html($props['title']) . '</a>'
+            .   '</' . $title_tag . '>'
             .   $byline_html
             .   $excerpt_html
             .   $footer_html
             . '</div>'
-            . '</a>';
+            . '</article>';
 
         return '<div class="vvp-co-article-mount" data-article-props="'
             . esc_attr(wp_json_encode($props))
