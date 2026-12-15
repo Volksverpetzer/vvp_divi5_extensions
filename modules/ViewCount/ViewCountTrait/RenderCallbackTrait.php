@@ -24,15 +24,17 @@ trait RenderCallbackTrait
 
     /**
      * Path of the page being viewed, e.g. "/aktuelles/slug/", or '' off
-     * singular pages. Uses the queried object rather than the global $post,
-     * which is the template's post when the module renders from a Divi Theme
-     * Builder template.
+     * singular pages and on a static front page, which has no article to
+     * count (its path is "/site/" under a subdirectory install, not "/").
+     * Uses the queried object rather than the global $post, which is the
+     * template's post when the module renders from a Divi Theme Builder
+     * template.
      *
      * @return string
      */
     private static function current_page_path()
     {
-        if (!is_singular()) {
+        if (!is_singular() || is_front_page()) {
             return '';
         }
 
