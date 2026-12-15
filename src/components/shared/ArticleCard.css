@@ -116,8 +116,7 @@
    the whole card, so a click anywhere on it opens the article, while the
    category link and the credit button (z-index 2) stay above it. The
    title's own overflow: hidden (line clamp) doesn't clip it: it's laid out
-   against the card, not the title. The focus ring goes on the card, as when
-   the whole card was the link. */
+   against the card, not the title. The focus ring: see below. */
 .vvp-co__feed-link,
 .vvp-co__feed-link:hover {
   color: inherit;
@@ -132,12 +131,22 @@
 }
 
 .vvp-co__feed-link:focus-visible {
-  outline: none;
-}
-
-.vvp-co__feed-card:has(.vvp-co__feed-link:focus-visible) {
   outline: 2px solid var(--vvp-link-text, var(--vvp-primary, #1b7194));
   outline-offset: 2px;
+}
+
+/* Where :has() works, the ring goes on the card instead, as when the whole
+   card was the link. Elsewhere (e.g. Firefox < 121) the title link keeps
+   its own ring above. */
+@supports selector(:has(*)) {
+  .vvp-co__feed-link:focus-visible {
+    outline: none;
+  }
+
+  .vvp-co__feed-card:has(.vvp-co__feed-link:focus-visible) {
+    outline: 2px solid var(--vvp-link-text, var(--vvp-primary, #1b7194));
+    outline-offset: 2px;
+  }
 }
 
 .vvp-co__feed-excerpt {
