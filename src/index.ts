@@ -15,6 +15,7 @@ import { ctaBox } from "./components/cta-box";
 import { shareLink } from "./components/share-link";
 import { audioEmbed } from "./components/audio-embed";
 import { articleCard } from "./components/article-card";
+import { viewCount } from "./components/view-count";
 
 // Import icons.
 import "./module-icons";
@@ -127,5 +128,14 @@ addAction(
   "vvp/articleCard",
   () => {
     registerModule(articleCard.metadata, omit(articleCard, "metadata"));
+  },
+);
+
+// Register View Count module with DIVI.
+addAction(
+  "divi.moduleLibrary.registerModuleLibraryStore.after",
+  "vvp/viewCount",
+  () => {
+    registerModule(viewCount.metadata, omit(viewCount, "metadata"));
   },
 );

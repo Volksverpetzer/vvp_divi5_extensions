@@ -373,5 +373,19 @@ function VVP_DIVI5_enqueue_frontend_scripts() {
 		$ae_frontend_ver,
 		true
 	);
+
+	// The View Count module renders only on singular pages.
+	if ( is_singular() ) {
+		$vc_frontend_path = VVP_DIVI5_PATH . 'scripts/view-count-frontend.js';
+		$vc_frontend_ver  = file_exists( $vc_frontend_path ) ? filemtime( $vc_frontend_path ) : VVP_DIVI5_VERSION;
+
+		wp_enqueue_script(
+			'vvp-view-count-frontend',
+			VVP_DIVI5_URL . 'scripts/view-count-frontend.js',
+			array(),
+			$vc_frontend_ver,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'VVP_DIVI5_enqueue_frontend_scripts' );
