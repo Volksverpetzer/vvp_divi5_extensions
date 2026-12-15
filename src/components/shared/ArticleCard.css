@@ -429,7 +429,9 @@
   top: var(--vvp-spacing-sm, 8px);
   right: var(--vvp-spacing-sm, 8px);
   left: var(--vvp-spacing-sm, 8px);
-  z-index: 2;
+  /* Above the category link (2), which comes later in the DOM: an open
+     popover can reach down to the footer. */
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   height: 28px;
