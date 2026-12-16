@@ -179,11 +179,29 @@ namespace {
         };
     }
 
+    // ── Options (TrendingSource's last good ranking), kept in the transient files ──
+
+    function get_option(string $name, mixed $default = false): mixed
+    {
+        $value = get_transient('option_' . $name);
+        return false === $value ? $default : $value;
+    }
+
+    function update_option(string $name, mixed $value, mixed $autoload = null): bool
+    {
+        return set_transient('option_' . $name, $value, 10 * 365 * DAY_IN_SECONDS);
+    }
+
     // ── Plausible stubs (TrendingSource) ──────────────────────────────────────
 
     /** Answers TrendingSource's Plausible query: the mock posts below, most-read first. */
     function wp_remote_post(string $url, array $args = []): array|WP_Error
     {
+        // ?plausible=429 simulates a refused query (quota exceeded): the
+        // modules then show the last good ranking (after ?flush, nothing).
+        if (($_GET['plausible'] ?? getenv('VVP_PREVIEW_PLAUSIBLE')) === '429') {
+            return ['body' => '', 'response' => ['code' => 429]];
+        }
         $results = [];
         foreach (range(101, 110) as $i => $post_id) {
             $results[] = ['dimensions' => [get_post($post_id)->_slug], 'metrics' => [1000 - $i * 50]];

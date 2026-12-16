@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- WordPress Popular Posts fallback for the most-read ranking (Artikelkarte „Meistgelesen“, Trending Beiträge, Trending Liste). The ranking comes from Plausible only; while Plausible is unavailable it is empty and retried after 5 minutes (the Artikelkarte then shows the newest article). WordPress Popular Posts can be deactivated and deleted once this is live.
+- WordPress Popular Posts fallback for the most-read ranking (Artikelkarte „Meistgelesen“, Trending Beiträge, Trending Liste). The ranking comes from Plausible only. While Plausible is unavailable (an outage, or the account over its quota as on 14–16 December 2026), the last good ranking is shown instead and Plausible is retried every 5 minutes; only without one is the ranking empty (the Artikelkarte then shows the newest article). WordPress Popular Posts can be deactivated and deleted once this is live.
 
 ## [1.9.0] - 2026-12-14
 
