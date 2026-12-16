@@ -188,7 +188,7 @@ Clicks on the hero send the Plausible event „Hero Click“ (not „Feed Click�
 │   │       ├── ModuleStylesTrait.php
 │   │       └── ModuleScriptDataTrait.php
 │   ├── Trending/
-│   │   └── TrendingSource.php         # Most-read ranking: Plausible, WPP fallback
+│   │   └── TrendingSource.php         # Most-read ranking via Plausible
 │   ├── TrendingItems/
 │   │   ├── TrendingItems.php
 │   │   └── TrendingItemsTrait/
@@ -495,7 +495,7 @@ The module reads the author(s) for the current context (PublishPress Authors if 
 
 ### Trending Beiträge / Trending Liste
 
-Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). When Plausible isn't configured, the request fails, or no result maps to a published post, they fall back to **WordPress Popular Posts** (`wpp_get_ids`). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. The ranking (`TrendingSource::get_ranking()`, top 10 articles per Zeitraum / Veröffentlicht innerhalb pair) is cached for an hour (5 minutes when empty) and shared with the most-read Artikelkarte. The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
+Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). There is no fallback: when Plausible isn't configured, the request fails, or no result maps to a published post, the ranking is empty (cached for 5 minutes, so it recovers soon after an outage). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. The ranking (`TrendingSource::get_ranking()`, top 10 articles per Zeitraum / Veröffentlicht innerhalb pair) is cached for an hour and shared with the most-read Artikelkarte. The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
 
 Plausible is configured in `wp-config.php`:
 

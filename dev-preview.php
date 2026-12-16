@@ -21,6 +21,8 @@ namespace {
     define('MINUTE_IN_SECONDS', 60);
     define('HOUR_IN_SECONDS', 3600);
     define('DAY_IN_SECONDS', 86400);
+    // Any value: wp_remote_post() below answers the Plausible query offline.
+    define('VVP_PLAUSIBLE_TOKEN', 'preview');
 
     // ── Flush cache ───────────────────────────────────────────────────────────
     $is_flush = in_array('--flush', $argv ?? [], true)
@@ -38,6 +40,13 @@ namespace {
     }
 
     // ── WordPress HTTP stubs ──────────────────────────────────────────────────
+
+    /** Typed like core's, since TrendingSource::is_recent_enough() takes a WP_Post. */
+    #[\AllowDynamicProperties]
+    class WP_Post
+    {
+        public function __construct(array $fields) { foreach ($fields as $k => $v) $this->$k = $v; }
+    }
 
     class WP_Error
     {
@@ -147,7 +156,7 @@ namespace {
     }
 
     function wp_parse_url(string $url, int $component = -1): mixed { return parse_url($url, $component); }
-    function home_url(): string { return 'https://volksverpetzer.de'; }
+    function home_url(string $path = ''): string { return 'https://volksverpetzer.de' . $path; }
 
     function wp_json_encode(mixed $data): string|false { return json_encode($data); }
 
@@ -170,12 +179,25 @@ namespace {
         };
     }
 
-    // ── WordPress Popular Posts stubs ─────────────────────────────────────────
+    // ── Plausible stubs (TrendingSource) ──────────────────────────────────────
 
-    function wpp_get_ids(array $args = []): array
+    /** Answers TrendingSource's Plausible query: the mock posts below, most-read first. */
+    function wp_remote_post(string $url, array $args = []): array|WP_Error
     {
-        $mock_ids = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110];
-        return array_slice($mock_ids, 0, (int)($args['limit'] ?? 10));
+        $results = [];
+        foreach (range(101, 110) as $i => $post_id) {
+            $results[] = ['dimensions' => [get_post($post_id)->_slug], 'metrics' => [1000 - $i * 50]];
+        }
+        return ['body' => json_encode(['results' => $results]), 'response' => ['code' => 200]];
+    }
+
+    function url_to_postid(string $url): int
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        foreach (range(101, 110) as $post_id) {
+            if (get_post($post_id)->_slug === $path) return $post_id;
+        }
+        return 0;
     }
 
     function get_post(int $post_id): ?object
@@ -193,13 +215,13 @@ namespace {
             110 => ['title' => 'Hintergrund: Algorithmische Desinformation',                'slug' => '/hintergrund/algorithmische-desinformation/'],
         ];
         if (!isset($posts[$post_id])) return null;
-        return (object)[
+        return new WP_Post([
             'ID'          => $post_id,
             'post_status' => 'publish',
             'post_title'  => $posts[$post_id]['title'],
             'post_type'   => 'post',
             '_slug'       => $posts[$post_id]['slug'],
-        ];
+        ]);
     }
 
     function get_the_title(int $post_id): string
@@ -404,8 +426,7 @@ namespace VVP\Divi5\ContentOverview {
 } // end namespace VVP\Divi5\ContentOverview
 
 // ── Trending namespace: the real shared ranking source ───────────────────────
-// VVP_PLAUSIBLE_TOKEN is never defined here, so TrendingSource skips
-// Plausible and falls back to the wpp_get_ids() stub above.
+// The wp_remote_post() and url_to_postid() stubs above stand in for Plausible.
 namespace VVP\Divi5\Trending {
 
     require __DIR__ . '/modules/Trending/TrendingSource.php';
