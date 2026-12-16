@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Artikelkarte, Trending Beiträge and Trending Liste: „Letzte 3 Tage“ for „Zeitraum“ and „Veröffentlicht innerhalb“. The WordPress Popular Posts fallback counts it through WPP's custom range (3 days).
+
 ## [1.9.0] - 2026-12-14
 
 ### Added

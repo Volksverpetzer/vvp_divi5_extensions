@@ -126,6 +126,9 @@
                   "last24hours": {
                     "label": "Letzte 24 Stunden"
                   },
+                  "last3days": {
+                    "label": "Letzte 3 Tage"
+                  },
                   "last7days": {
                     "label": "Letzte 7 Tage"
                   },
@@ -162,6 +165,9 @@
                 "options": {
                   "last24hours": {
                     "label": "Letzte 24 Stunden"
+                  },
+                  "last3days": {
+                    "label": "Letzte 3 Tage"
                   },
                   "last7days": {
                     "label": "Letzte 7 Tage"

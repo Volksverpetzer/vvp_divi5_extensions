@@ -40,6 +40,7 @@ class TrendingSource
     /** Module "Zeitraum" option => rolling window in seconds. */
     private const RANGES = [
         'last24hours' => \DAY_IN_SECONDS,
+        'last3days'   => 3 * \DAY_IN_SECONDS,
         'last7days'   => 7 * \DAY_IN_SECONDS,
         'last30days'  => 30 * \DAY_IN_SECONDS,
     ];
@@ -50,6 +51,7 @@ class TrendingSource
      */
     private const MAX_AGES = [
         'last24hours' => \DAY_IN_SECONDS,
+        'last3days'   => 3 * \DAY_IN_SECONDS,
         'last7days'   => 7 * \DAY_IN_SECONDS,
         'last30days'  => 30 * \DAY_IN_SECONDS,
     ];
@@ -270,6 +272,22 @@ class TrendingSource
     }
 
     /**
+     * WPP range arguments for a "Zeitraum" option. WPP only knows
+     * last24hours/last7days/last30days/all natively; other windows (3 days)
+     * go through its 'custom' range.
+     *
+     * @return array<string, int|string>
+     */
+    public static function wpp_range_args(string $range): array
+    {
+        if ('last3days' === $range) {
+            return ['range' => 'custom', 'time_quantity' => 3, 'time_unit' => 'day'];
+        }
+
+        return ['range' => $range];
+    }
+
+    /**
      * Fallback: top post IDs via WordPress Popular Posts. [] when WPP is not active.
      *
      * With a publish-date limit, older posts are dropped here, so WPP is
@@ -288,11 +306,10 @@ class TrendingSource
             return [];
         }
 
-        $ids = wpp_get_ids([
+        $ids = wpp_get_ids(array_merge([
             'limit'     => $published_after > 0 ? self::PAGE_LIMIT : $limit,
-            'range'     => $range,
             'post_type' => 'post',
-        ]);
+        ], self::wpp_range_args($range)));
         if (!is_array($ids)) {
             return [];
         }
