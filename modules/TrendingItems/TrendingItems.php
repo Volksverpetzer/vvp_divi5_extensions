@@ -16,7 +16,7 @@ use ET\Builder\Framework\DependencyManagement\Interfaces\DependencyInterface;
 use ET\Builder\Packages\ModuleLibrary\ModuleRegistration;
 
 /**
- * `TrendingItems` module — displays most-read content via WordPress Popular Posts.
+ * `TrendingItems` module — displays most-read content, ranked via Plausible (TrendingSource).
  *
  * @since 1.0.0
  */

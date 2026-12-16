@@ -188,7 +188,7 @@ Clicks on the hero send the Plausible event „Hero Click“ (not „Feed Click�
 │   │       ├── ModuleStylesTrait.php
 │   │       └── ModuleScriptDataTrait.php
 │   ├── Trending/
-│   │   └── TrendingSource.php         # Most-read ranking: Plausible, WPP fallback
+│   │   └── TrendingSource.php         # Most-read ranking via Plausible
 │   ├── TrendingItems/
 │   │   ├── TrendingItems.php
 │   │   └── TrendingItemsTrait/
@@ -495,7 +495,7 @@ The module reads the author(s) for the current context (PublishPress Authors if 
 
 ### Trending Beiträge / Trending Liste
 
-Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). When Plausible isn't configured, the request fails, or no result maps to a published post, they fall back to **WordPress Popular Posts** (`wpp_get_ids`). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. The ranking (`TrendingSource::get_ranking()`, top 10 articles per Zeitraum / Veröffentlicht innerhalb pair) is cached for an hour (5 minutes when empty) and shared with the most-read Artikelkarte. The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
+Both modules rank articles with `VVP\Divi5\Trending\TrendingSource` (`modules/Trending/TrendingSource.php`): unique visitors per page from the [Plausible Stats API](https://plausible.io/docs/stats-api) over a rolling window ending now (`last24hours`, `last7days`, `last30days`), mapped to published posts, optionally only those published after a cutoff (`maxAge`). When Plausible isn't configured, the request fails (e.g. HTTP 429 while the account is over its quota), or no result maps to a published post, the last good ranking for that pair is served instead (stored in the option `vvp_ranking_last_good_v1_<md5>`, not autoloaded; posts that are no longer published or have aged out of `maxAge` are dropped) and cached for 5 minutes, so Plausible is retried soon. Only without a last good ranking is it empty. The dev-preview simulates a refused query with `?plausible=429` (or `VVP_PREVIEW_PLAUSIBLE=429` on the CLI). Plausible errors are logged as `[vvp-divi5] Plausible trending query …`. The ranking (`TrendingSource::get_ranking()`, top 10 articles per Zeitraum / Veröffentlicht innerhalb pair) is cached for an hour and shared with the most-read Artikelkarte. The DIVI settings expose a time-range selector (`range`). TrendingItems additionally has a thumbnail toggle.
 
 Plausible is configured in `wp-config.php`:
 

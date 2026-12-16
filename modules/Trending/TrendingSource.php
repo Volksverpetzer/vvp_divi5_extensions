@@ -2,11 +2,14 @@
 /**
  * Shared "most read" data source for TrendingItems and TrendingList.
  *
- * Ranks articles by unique visitors from Plausible's Stats API (v2) when
- * VVP_PLAUSIBLE_TOKEN is defined, and falls back to WordPress Popular Posts
- * (wpp_get_ids) when Plausible isn't configured, the request fails, or it
- * yields no published posts -- so an outage degrades the ranking instead of
- * emptying the module.
+ * Ranks articles by unique visitors from Plausible's Stats API (v2). When
+ * VVP_PLAUSIBLE_TOKEN isn't defined, the request fails (an outage, or the
+ * account over its quota: HTTP 429) or no page maps to a published post,
+ * get_ranking() serves the last good ranking for that pair instead, for
+ * 5 minutes at a time (EMPTY_RANKING_TTL), so it switches back soon after
+ * Plausible recovers. Only with no last good ranking either is it empty;
+ * callers handle that (the most-read Artikelkarte shows the newest article,
+ * the Trending modules show no articles).
  *
  * Configuration (wp-config.php):
  *   define('VVP_PLAUSIBLE_TOKEN', '...');            // Stats API key, required
@@ -69,14 +72,25 @@ class TrendingSource
     private const RANKING_SIZE = 10;
 
     /**
-     * TTL for an empty ranking (Plausible and WPP both unavailable, or no
-     * post qualifies), so it's retried soon instead of after a full hour.
+     * TTL when Plausible gave no ranking (unavailable, or no post
+     * qualifies), whether the last good ranking is served instead or the
+     * result is empty, so Plausible is retried soon instead of after a full
+     * hour.
      */
     private const EMPTY_RANKING_TTL = 5 * \MINUTE_IN_SECONDS;
 
     /**
+     * Option prefix for the last good (non-empty) ranking per pair. An
+     * option, not a transient: it must survive object-cache evictions and
+     * outages of any length. Not autoloaded.
+     */
+    private const LAST_GOOD_OPTION = 'vvp_ranking_last_good_v1_';
+
+    /**
      * The most-read articles for a Zeitraum / Veröffentlicht innerhalb pair,
-     * most-read first, cached for an hour (5 minutes when empty).
+     * most-read first, cached for an hour. When Plausible gives no ranking,
+     * the last good one (still-recent posts only) is served instead and
+     * cached for 5 minutes, as is an empty result.
      *
      * Shared by the most-read Artikelkarte, TrendingItems and TrendingList:
      * with the same settings they read the same cached list, so the hero's
@@ -101,26 +115,47 @@ class TrendingSource
             return $cached;
         }
 
-        $ids        = [];
-        $candidates = self::get_top_post_ids(
-            self::RANKING_SIZE * 5,
-            $range,
-            self::published_after($max_age, time())
-        );
-        foreach ($candidates as $post_id) {
-            if (count($ids) >= self::RANKING_SIZE) {
-                break;
-            }
-            // Articles only: WPP's fallback doesn't check type and status.
-            $post = get_post($post_id);
-            if (is_object($post) && 'post' === $post->post_type && 'publish' === $post->post_status) {
-                $ids[] = (int) $post_id;
+        $published_after = self::published_after($max_age, time());
+        $last_good_key   = self::LAST_GOOD_OPTION . md5("{$range}_{$max_age}");
+
+        $ids = self::get_top_post_ids(self::RANKING_SIZE, $range, $published_after);
+        if (!empty($ids)) {
+            update_option($last_good_key, $ids, false);
+            set_transient($cache_key, $ids, \HOUR_IN_SECONDS);
+
+            return $ids;
+        }
+
+        $ids = self::still_recent(get_option($last_good_key, []), $published_after);
+        set_transient($cache_key, $ids, self::EMPTY_RANKING_TTL);
+
+        return $ids;
+    }
+
+    /**
+     * IDs from a stored ranking whose posts are still published articles
+     * within the publish-date limit, in order. A stale ranking can contain
+     * posts that have aged out of "Veröffentlicht innerhalb" since.
+     *
+     * @param mixed $ids Stored ranking (get_option() result).
+     * @return list<int>
+     */
+    private static function still_recent($ids, int $published_after): array
+    {
+        if (!is_array($ids)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($ids as $post_id) {
+            $post = get_post((int) $post_id);
+            if ($post instanceof \WP_Post && 'post' === $post->post_type && 'publish' === $post->post_status
+                && self::is_recent_enough($post, $published_after)) {
+                $result[] = (int) $post_id;
             }
         }
 
-        set_transient($cache_key, $ids, empty($ids) ? self::EMPTY_RANKING_TTL : \HOUR_IN_SECONDS);
-
-        return $ids;
+        return $result;
     }
 
     /**
@@ -138,9 +173,7 @@ class TrendingSource
             return [];
         }
 
-        $ids = self::fetch_plausible_ids($limit, $range, $published_after);
-
-        return !empty($ids) ? $ids : self::fetch_wpp_ids($limit, $range, $published_after);
+        return self::fetch_plausible_ids($limit, $range, $published_after);
     }
 
     /**
@@ -269,66 +302,5 @@ class TrendingSource
         $published = strtotime($post->post_date_gmt . ' UTC');
 
         return false !== $published && $published >= $published_after;
-    }
-
-    /**
-     * WPP range arguments for a "Zeitraum" option. WPP only knows
-     * last24hours/last7days/last30days/all natively; other windows (3 days)
-     * go through its 'custom' range.
-     *
-     * @return array<string, int|string>
-     */
-    public static function wpp_range_args(string $range): array
-    {
-        if ('last3days' === $range) {
-            return ['range' => 'custom', 'time_quantity' => 3, 'time_unit' => 'day'];
-        }
-
-        return ['range' => $range];
-    }
-
-    /**
-     * Fallback: top post IDs via WordPress Popular Posts. [] when WPP is not active.
-     *
-     * With a publish-date limit, older posts are dropped here, so WPP is
-     * asked for as many entries as Plausible returns (PAGE_LIMIT) rather than
-     * just $limit. Like the Plausible path, this is a bounded scan: if more
-     * than PAGE_LIMIT older posts outrank every recent one, the result is
-     * short (the most-read hero then falls back to the newest article). An
-     * accepted trade-off -- one cached query an hour instead of paging
-     * through WPP's whole ranking.
-     *
-     * @return list<int>
-     */
-    private static function fetch_wpp_ids(int $limit, string $range, int $published_after): array
-    {
-        if (!function_exists('wpp_get_ids')) {
-            return [];
-        }
-
-        $ids = wpp_get_ids(array_merge([
-            'limit'     => $published_after > 0 ? self::PAGE_LIMIT : $limit,
-            'post_type' => 'post',
-        ], self::wpp_range_args($range)));
-        if (!is_array($ids)) {
-            return [];
-        }
-        $ids = array_map('intval', $ids);
-        if ($published_after <= 0) {
-            return $ids;
-        }
-
-        $result = [];
-        foreach ($ids as $post_id) {
-            if (count($result) >= $limit) {
-                break;
-            }
-            $post = get_post($post_id);
-            if ($post instanceof \WP_Post && self::is_recent_enough($post, $published_after)) {
-                $result[] = $post_id;
-            }
-        }
-
-        return $result;
     }
 }
