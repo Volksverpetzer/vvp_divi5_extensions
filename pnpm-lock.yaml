@@ -250,8 +250,8 @@ importers:
         specifier: ^5.4.0
         version: 5.4.0
       '@wordpress/i18n':
-        specifier: ^7.4.0
-        version: 7.4.0
+        specifier: ^7.4.1
+        version: 7.4.1
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -1634,6 +1634,10 @@ packages:
     resolution: {integrity: sha512-vcldKjk393TQ9xhRZWo7AFv53SZIJPX/Ix2ktu+/xmpuMiDYo1bPO9ZnyT4MB49tRR0EeoYaj93xXalOwCSKBg==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/hooks@5.4.1':
+    resolution: {integrity: sha512-bGBbOg29fi240SRjdJlztA03qNxJPkWaeu7l47TCuN36ZsLDu/7Npb1YYmjbbDklpNleWpks65Hu1zHDHd0JbA==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/html-entities@3.58.0':
     resolution: {integrity: sha512-FU7b6QZdwTCuLKq6wCl0IZqqOMcMRxMcekVVytzTse7hYk9dvL1qQL/U4eQ/CNyKqiT9u7fb5NKTQILOzoolVQ==}
     engines: {node: '>=12'}
@@ -1643,8 +1647,8 @@ packages:
     engines: {node: '>=12'}
     hasBin: true
 
-  '@wordpress/i18n@7.4.0':
-    resolution: {integrity: sha512-EkQ97ZNJS5N5OdBT+frxXZckBvWTZEDNq5l0k3WWL6LeM8U8AepXXNs/icCVNVGV+67IIweLKLV7E26uN4LDYw==}
+  '@wordpress/i18n@7.4.1':
+    resolution: {integrity: sha512-wdEPdQXtE+3eWrK640m4oR/aO8kMbezKx4incFbR3a0EjCDSMgon8lyVNqQNyTqhPsIiW7fG37s1XdGSeWKXQw==}
     engines: {node: '>=22.13.0'}
     hasBin: true
 
@@ -4576,6 +4580,8 @@ snapshots:
 
   '@wordpress/hooks@5.4.0': {}
 
+  '@wordpress/hooks@5.4.1': {}
+
   '@wordpress/html-entities@3.58.0':
     dependencies:
       '@babel/runtime': 7.29.19
@@ -4589,10 +4595,10 @@ snapshots:
       sprintf-js: 1.1.3
       tannin: 1.2.0
 
-  '@wordpress/i18n@7.4.0':
+  '@wordpress/i18n@7.4.1':
     dependencies:
       '@tannin/sprintf': 1.3.4
-      '@wordpress/hooks': 5.4.0
+      '@wordpress/hooks': 5.4.1
       gettext-parser: 1.4.0
       tannin: 1.2.0
 
