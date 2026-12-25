@@ -42,7 +42,7 @@
     "@divi/module-library": "^1.0.17",
     "@divi/types": "^1.0.15",
     "@eslint/js": "^10.0.1",
-    "@storybook/react-vite": "^11.0.6",
+    "@storybook/react-vite": "^11.1.0",
     "@testing-library/react": "^16.3.3",
     "@types/lodash": "^4.17.28",
     "@types/react": "^19.3.4",
